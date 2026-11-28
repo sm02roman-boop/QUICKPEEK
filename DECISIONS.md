@@ -25,3 +25,5 @@ Short record. Reasoning is in `docs/TECHNICAL-DECISIONS.md` and `docs/ARCHITECTU
 | D19 | 2026-11-28 | Text viewer and CSV, JSON handling are our own code; no CodeMirror, so no syntax colouring yet. No audio tags (`lofty`) yet | Accepted for 0.2.0 |
 | D20 | 2026-11-28 | Start with Windows through the user's `Run` registry key with our own small code, not the autostart plugin: no new dependency | Accepted for 0.2.0 |
 | D21 | 2026-11-28 | NSIS installer, per user, built by CI | Accepted (owner approved) |
+| D22 | 2026-11-28 | Release 0.2.0 before testing on a real PC and before choosing a repository licence; both are stated in the release notes. Replaces the testing condition of D14 for this release | Accepted (owner asked; risk stated) |
+| D23 | 2026-11-28 | pdf.js's Liberation fonts (GPL) are not bundled; installed fonts are used | Accepted (follows D9) |

@@ -10,7 +10,7 @@ Version 0.2.0 previews pictures, PDF, text, video and audio. The build machine o
 
 ## Get it
 
-On GitHub, open **Actions** → the latest successful **CI** run on `main` → artifact `quickpeek-windows-x64` (sign-in required) and unzip it. It holds:
+Download from the [latest release](https://github.com/sm02roman-boop/QUICKPEEK/releases/latest). It holds:
 
 | File | Use |
 |---|---|

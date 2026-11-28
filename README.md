@@ -7,17 +7,19 @@
 [![CI](https://github.com/sm02roman-boop/QUICKPEEK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sm02roman-boop/QUICKPEEK/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
 ![Rust](https://img.shields.io/badge/Rust-1.90%2B-CE422B?logo=rust&logoColor=white)
-![Status](https://img.shields.io/badge/status-in%20development-F59E0B)
+[![Release](https://img.shields.io/github/v/release/sm02roman-boop/QUICKPEEK?color=10B981)](https://github.com/sm02roman-boop/QUICKPEEK/releases/latest)
 
-**The macOS Quick Look experience, being built for Windows.**
+**The macOS Quick Look experience for Windows.**
 
-[What it does](#-what-quickpeek-does) · [Progress](#-progress) · [Built with](#-built-with) · [Try the test tool](#-try-the-test-tool) · [Docs](#-documentation)
+## [⬇️ Download QuickPeek](https://github.com/sm02roman-boop/QUICKPEEK/releases/latest)
+
+[What it does](#-what-quickpeek-does) · [Progress](#-progress) · [Built with](#-built-with) · [Install](#-install) · [Docs](#-documentation)
 
 </div>
 
 > [!IMPORTANT]
-> **QuickPeek is in development. There is no released app yet.**
-> Test builds preview pictures, PDF, text, video and audio. They are checked automatically on a Windows build machine, but still need testing on real desktops before a release.
+> **QuickPeek 0.2.0 is the first release.** It has passed automated checks on a Windows build machine, but has not yet been tested by a person on a real PC.
+> If typing is ever disturbed in any program, quit QuickPeek from the tray icon and [report it](https://github.com/sm02roman-boop/QUICKPEEK/issues).
 
 ---
 
@@ -33,9 +35,9 @@ QuickPeek is designed to show you a file without opening its application.
 
 ### Previews
 
-What the current test build does:
+What version 0.2.0 does:
 
-| | Type | Formats | In the test build | Not yet |
+| | Type | Formats | Now | Not yet |
 |:-:|---|---|---|---|
 | 🖼️ | **Images** | JPG, PNG, WebP, GIF, BMP, SVG, ICO | Zoom, pan, rotate, GIF animation | TIFF |
 | 📕 | **PDF** | PDF | Scroll through pages, zoom | Text selection, passwords |
@@ -91,7 +93,7 @@ AVI and WMV are recognised but do not play. Whether a video or audio file plays 
 - [x] Preview engine (first version)
 - [ ] Polish, performance and testing
 - [x] Installer
-- [ ] First app release
+- [x] First app release (0.2.0)
 
 ---
 
@@ -126,14 +128,16 @@ flowchart LR
 
 ---
 
-## 🧪 Try the test tool
+## 📥 Install
 
-To try the early app, follow the [app test guide](docs/APP-TEST.md).
-
-[**qp-probe**](https://github.com/sm02roman-boop/QUICKPEEK/releases/tag/qp-probe-v0.1.0) is a separate tool for testers. It previews nothing: it reports what QuickPeek would detect in File Explorer.
+1. Open the [latest release](https://github.com/sm02roman-boop/QUICKPEEK/releases/latest) and download `QuickPeek_…_x64-setup.exe`. It installs for your user only. `QuickPeek.exe` runs without installing.
+2. Quit PowerToys Peek, QuickLook or Seer if you use them.
+3. Run it, select a file in File Explorer and press <kbd>Space</kbd>.
 
 > [!WARNING]
-> Both are unsigned and install a system-wide keyboard hook. `qp-probe` also writes the names of selected files to a log; read its [test guide](docs/SPIKE.md) first.
+> The programs are not code-signed, so Windows SmartScreen or antivirus software may warn about them. QuickPeek installs a system-wide keyboard hook; it acts only on Space, Esc, Left and Right while File Explorer or the desktop is in front. Compare the checksum published with the release.
+
+The [app test guide](docs/APP-TEST.md) lists what still needs checking. [**qp-probe**](https://github.com/sm02roman-boop/QUICKPEEK/releases/tag/qp-probe-v0.1.0) is a separate diagnostic tool: it previews nothing and writes the names of selected files to a log ([guide](docs/SPIKE.md)).
 
 ### Build from source
 

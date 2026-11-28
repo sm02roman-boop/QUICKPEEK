@@ -34,7 +34,9 @@ Size: S (small), M (medium), L (large). Sizes are relative, not time estimates.
 Small files · very large images · large video · corrupt files · unsupported formats · Unicode names · long paths · network and cloud files · multiple monitors · 100–250 % scaling · 100 open/close cycles · memory and CPU · shortcut conflicts, including Peek and QuickLook installed · standard and elevated Explorer · sleep and resume.
 
 ## Release gate (Phase 7)
-Owner instruction: once testing is done, compile the `.exe` and publish it to GitHub. All of these come first:
+Owner instruction: once testing is done, compile the `.exe` and publish it to GitHub. All of these come first.
+
+Version 0.2.0 was released at the owner's request with the real-PC testing and the repository licence still open (`DECISIONS.md` D22). The gate applies to the next release.
 
 - [ ] Phase 4 / 6 test matrix run and results recorded; no open crash, data-loss or typing-interference bug
 - [ ] Installer installs, upgrades and uninstalls cleanly on a clean VM snapshot

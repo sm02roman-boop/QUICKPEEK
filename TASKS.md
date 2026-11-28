@@ -48,10 +48,14 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 - [x] Installer — Builds on CI; silent install and uninstall checked there; not tried by hand
 
 ## Release (after testing; gate in `docs/ROADMAP.md`)
-- [ ] Compile the Windows installer `.exe` — Todo
-- [ ] Publish it to GitHub — Todo
+- [x] Compile the Windows installer `.exe` — Done by CI
+- [x] Publish it to GitHub — Done: release `v0.2.0` from commit f62b90d, checksums verified
+- [ ] Owner: test on a real PC (`docs/APP-TEST.md`) — Todo
+- [ ] Owner: choose a repository licence — Todo
 
 ## Progress log
+- 2026-11-28: PDF, text, video and audio, start with Windows and the installer added; Windows CI passed, including key presses in a real File Explorer window and a silent install and uninstall.
+- 2026-11-28: released `v0.2.0` at the owner's request, before testing on a real PC.
 - 2026-11-28: first app build (picture preview) passed the Windows CI smoke test.
 - 2026-11-28: Phase 1 documents written and published to GitHub. No application code yet.
 - 2026-11-28: VM chosen for testing; setup guide written (not yet executed).
