@@ -223,7 +223,8 @@ impl<P: Platform> Controller<P> {
         let (description, file) = match &item {
             Item::Path(path) => {
                 let description = preview::describe(path);
-                let file = (description.view == View::Image).then(|| path.clone());
+                // Only content with a type is shown, so only that is served.
+                let file = description.mime.is_some().then(|| path.clone());
                 (description, file)
             }
             Item::Virtual(name) => (virtual_item(name), None),
@@ -307,6 +308,7 @@ fn virtual_item(name: &str) -> Description {
         extension: String::new(),
         view: View::File,
         mime: None,
+        text_format: None,
         size_bytes: None,
         modified_ms: None,
         created_ms: None,

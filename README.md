@@ -17,7 +17,7 @@
 
 > [!IMPORTANT]
 > **QuickPeek is in development. There is no released app yet.**
-> An early test build previews **pictures only**. It is checked automatically on a Windows build machine, but the Spacebar shortcut in the new app still needs testing on a real desktop.
+> Test builds preview pictures, PDF, text, video and audio. They are checked automatically on a Windows build machine, but still need testing on real desktops before a release.
 
 ---
 
@@ -33,18 +33,18 @@ QuickPeek is designed to show you a file without opening its application.
 
 ### Previews
 
-Only **Images** work in the current build (TIFF excluded). The rest are planned.
+What the current test build does:
 
-| | Type | Formats | Features (planned unless noted) |
-|:-:|---|---|---|
-| 🖼️ | **Images** | JPG, PNG, WebP, GIF, BMP, SVG, ICO (TIFF planned) | Zoom, pan, rotate, GIF animation (built) |
-| 🎬 | **Video** | MP4, MKV, MOV, WebM | Playback, timeline, volume, fullscreen |
-| 🎵 | **Audio** | MP3, WAV, FLAC, AAC, OGG, M4A | Player, tags, album art |
-| 📕 | **PDF** | PDF | Pages, zoom, text selection |
-| 📝 | **Text and code** | TXT, MD, JSON, XML, CSV, LOG, source code | Syntax highlighting, Markdown, JSON formatting |
-| 📦 | **Everything else** | Any file | Name, type, size, dates, location |
+| | Type | Formats | In the test build | Not yet |
+|:-:|---|---|---|---|
+| 🖼️ | **Images** | JPG, PNG, WebP, GIF, BMP, SVG, ICO | Zoom, pan, rotate, GIF animation | TIFF |
+| 📕 | **PDF** | PDF | Scroll through pages, zoom | Text selection, passwords |
+| 📝 | **Text and code** | TXT, MD, JSON, XML, CSV, LOG, source code | Line numbers, Markdown layout, CSV table, JSON indenting; first 2 MB | Syntax colouring |
+| 🎬 | **Video** | MP4, MKV, MOV, WebM | The webview's player: play, timeline, volume | Fullscreen |
+| 🎵 | **Audio** | MP3, WAV, FLAC, AAC, OGG, M4A | Player | Tags, album art |
+| 📦 | **Everything else** | Any file | Name, type, size, dates, location | |
 
-AVI and WMV are recognised but will not play in version 1. Video playback also depends on the codec.
+AVI and WMV are recognised but do not play. Whether a video or audio file plays also depends on the codec inside it.
 
 ### Shortcuts
 
@@ -56,9 +56,11 @@ AVI and WMV are recognised but will not play in version 1. Video playback also d
 | <kbd>F</kbd> | Fullscreen (planned) |
 | <kbd>I</kbd> | File information |
 | <kbd>O</kbd> | Open with the default app |
-| Scroll | Zoom |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd> | Scroll a PDF or text, when the preview has focus |
+| Mouse wheel | Zoom a picture, scroll a document |
+| <kbd>Ctrl</kbd> + wheel | Zoom a PDF or change the text size |
 
-<kbd>I</kbd> and <kbd>O</kbd> work when the preview window has focus. The mouse wheel zooms.
+<kbd>I</kbd> and <kbd>O</kbd> work when the preview window has focus.
 
 ---
 
@@ -72,11 +74,11 @@ AVI and WMV are recognised but will not play in version 1. Video playback also d
 | ✅ | **Typing-safe key rules** | Space is meant to act only in the file list, never while renaming, searching or typing |
 | ✅ | **Preview behaviour** | Open, close, next and previous, follow the selection |
 | ✅ | **Settings storage** | Saves safely and backs up a damaged file |
-| 🧪 | **Preview window** | Picture preview and information card; displays correctly on the build machine |
-| 🧪 | **Keyboard hook and Explorer selection** | Selection detection confirmed on one Windows 11 PC with the test tool |
-| 🧪 | **Tray icon** | Turn the shortcut off, About, Exit |
-| 🗓️ | **PDF, text, video and audio** | Viewers for the other formats |
-| 🗓️ | **Startup and installer** | Start with Windows, install and uninstall |
+| 🧪 | **Preview window and viewers** | Pictures, PDF, text, video and audio, checked on the build machine |
+| 🧪 | **Keyboard hook and Explorer selection** | Selection detection also confirmed on one Windows 11 PC with the test tool |
+| 🧪 | **Tray icon** | Turn the shortcut off, start with Windows, About, Exit |
+| 🧪 | **Installer** | Per-user install and uninstall, no administrator rights |
+| 🗓️ | **Settings window** | Theme, preview size, supported types |
 
 ### Roadmap
 
@@ -86,9 +88,10 @@ AVI and WMV are recognised but will not play in version 1. Video playback also d
 - [x] Explorer diagnostic tool (`qp-probe`)
 - [ ] Explorer validation on a real Windows desktop (started)
 - [x] App foundation and preview window (first build)
-- [ ] Preview engine (pictures done)
+- [x] Preview engine (first version)
 - [ ] Polish, performance and testing
-- [ ] Installer and first app release
+- [x] Installer
+- [ ] First app release
 
 ---
 
@@ -102,7 +105,8 @@ AVI and WMV are recognised but will not play in version 1. Video playback also d
 | **Tauri 2** | Desktop app framework | ✅ In use |
 | **React + TypeScript** | User interface | ✅ In use |
 | **Tailwind CSS** | Styling | ✅ In use |
-| **pdf.js** and **CodeMirror** | PDF and code previews | 🗓️ Planned |
+| **pdf.js** | PDF previews | ✅ In use |
+| **react-markdown** | Markdown previews | ✅ In use |
 
 ### How it fits together
 
@@ -147,10 +151,10 @@ npm run build
 cargo test
 ```
 
-On Windows, with the Visual Studio C++ Build Tools:
+On Windows, with the Visual Studio C++ Build Tools, this builds the program and its installer:
 
 ```bash
-npm run tauri build -- --no-bundle
+npm run tauri build
 ```
 
 ---

@@ -7,7 +7,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 
-use crate::classify::{self, FileKind, ImageFormat, Support};
+use crate::classify::{self, FileKind, ImageFormat, Support, TextFormat};
 
 /// Images above this size are not loaded; the webview would need several times
 /// as much memory to decode them.
@@ -18,6 +18,10 @@ pub const MAX_IMAGE_BYTES: u64 = 200 * 1024 * 1024;
 pub enum View {
     /// Rendered as a picture.
     Image,
+    Pdf,
+    Text,
+    Video,
+    Audio,
     /// The information card for a file.
     File,
     /// The information card for a folder.
@@ -33,6 +37,8 @@ pub struct Description {
     pub view: View,
     /// Content type to serve the file with, when `view` shows its content.
     pub mime: Option<&'static str>,
+    /// How to lay out the text, when `view` is [`View::Text`].
+    pub text_format: Option<TextFormat>,
     pub size_bytes: Option<u64>,
     /// Milliseconds since 1970.
     pub modified_ms: Option<u64>,
@@ -59,6 +65,7 @@ pub fn describe(path: &Path) -> Description {
             .unwrap_or_default(),
         view: View::File,
         mime: None,
+        text_format: None,
         size_bytes: None,
         modified_ms: None,
         created_ms: None,
@@ -108,32 +115,35 @@ pub fn describe(path: &Path) -> Description {
         }
     };
     let kind = classify::classify(&description.name, &head);
-    match kind {
+    let view = match kind {
         FileKind::Image(ImageFormat::Tiff) => {
             description.note = Some("TIFF previews are not available yet.".into());
+            return description;
         }
-        FileKind::Image(_) if kind.support() == Support::Native => {
-            if metadata.len() > MAX_IMAGE_BYTES {
-                description.note = Some("This image is too large to preview.".into());
-            } else {
-                description.view = View::Image;
-                description.mime = Some(kind.mime());
-            }
+        // A picture is decoded whole, unlike the formats below, which are read
+        // in parts.
+        FileKind::Image(_) if metadata.len() > MAX_IMAGE_BYTES => {
+            description.note = Some("This image is too large to preview.".into());
+            return description;
         }
-        FileKind::Video(_) => {
-            description.note = Some("Video previews are not available yet.".into());
+        FileKind::Image(_) => View::Image,
+        FileKind::Video(_) if kind.support() == Support::NotPlayable => {
+            description.note = Some(
+                "This video format cannot be played here. Open it with the default app.".into(),
+            );
+            return description;
         }
-        FileKind::Audio(_) => {
-            description.note = Some("Audio previews are not available yet.".into());
+        FileKind::Video(_) => View::Video,
+        FileKind::Audio(_) => View::Audio,
+        FileKind::Pdf => View::Pdf,
+        FileKind::Text(format) => {
+            description.text_format = Some(format);
+            View::Text
         }
-        FileKind::Pdf => {
-            description.note = Some("PDF previews are not available yet.".into());
-        }
-        FileKind::Text(_) => {
-            description.note = Some("Text previews are not available yet.".into());
-        }
-        FileKind::Image(_) | FileKind::Unsupported => {}
-    }
+        FileKind::Unsupported => return description,
+    };
+    description.view = view;
+    description.mime = Some(kind.mime());
     description
 }
 
@@ -222,21 +232,47 @@ mod tests {
     }
 
     #[test]
-    fn unfinished_formats_say_so_and_are_never_served() {
+    fn each_supported_kind_is_served_to_its_viewer() {
+        let dir = TempDir::new();
+        for (name, view, mime) in [
+            ("a.pdf", View::Pdf, "application/pdf"),
+            ("a.mp4", View::Video, "video/mp4"),
+            ("a.mkv", View::Video, "video/x-matroska"),
+            ("a.mp3", View::Audio, "audio/mpeg"),
+            ("a.txt", View::Text, "text/plain; charset=utf-8"),
+            ("a.html", View::Text, "text/plain; charset=utf-8"),
+        ] {
+            let path = dir.0.join(name);
+            fs::write(&path, b"x").unwrap();
+            let description = describe(&path);
+            assert_eq!(description.view, view, "{name}");
+            assert_eq!(description.mime, Some(mime), "{name}");
+            assert!(description.note.is_none(), "{name}");
+        }
+    }
+
+    #[test]
+    fn text_says_how_to_lay_it_out() {
+        let dir = TempDir::new();
+        let path = dir.0.join("table.csv");
+        fs::write(&path, b"a,b\n").unwrap();
+        assert_eq!(describe(&path).text_format, Some(TextFormat::Csv));
+    }
+
+    #[test]
+    fn formats_without_a_viewer_say_so_and_are_never_served() {
         let dir = TempDir::new();
         for (name, word) in [
-            ("a.pdf", "PDF"),
-            ("a.mp4", "Video"),
-            ("a.mp3", "Audio"),
-            ("a.txt", "Text"),
             ("a.tif", "TIFF"),
+            ("a.avi", "cannot be played"),
+            ("a.wmv", "cannot be played"),
         ] {
             let path = dir.0.join(name);
             fs::write(&path, b"x").unwrap();
             let description = describe(&path);
             assert_eq!(description.view, View::File, "{name}");
             assert_eq!(description.mime, None, "{name}");
-            assert!(description.note.unwrap().starts_with(word), "{name}");
+            assert!(description.note.unwrap().contains(word), "{name}");
         }
     }
 

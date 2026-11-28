@@ -10,6 +10,7 @@ pub mod controls;
 pub mod focus_info;
 pub mod options;
 pub mod report;
+pub mod startup;
 pub mod views;
 
 #[cfg(windows)]

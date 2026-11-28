@@ -5,8 +5,9 @@ import { listen } from "@tauri-apps/api/event";
 export interface Description {
   name: string;
   extension: string;
-  view: "image" | "file" | "folder";
+  view: "image" | "pdf" | "text" | "video" | "audio" | "file" | "folder";
   mime: string | null;
+  textFormat: "plain" | "markdown" | "json" | "xml" | "csv" | "log" | "code" | null;
   sizeBytes: number | null;
   modifiedMs: number | null;
   createdMs: number | null;

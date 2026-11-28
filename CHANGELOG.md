@@ -8,7 +8,13 @@ Diagnostic tool only, not the QuickPeek app. [Release page](https://github.com/s
 
 ## [Unreleased]
 
-### Added
+### Added (0.2.0 test build)
+- Previews for PDF (pdf.js), text, Markdown, CSV, JSON and source code, video and audio.
+- "Start with Windows" in the tray menu.
+- Per-user installer; uninstalling removes the start-up entry.
+- Windows build checks that open every viewer, press keys in a real File Explorer window, and install and uninstall.
+
+### Added (0.1.0 test build)
 - First QuickPeek app (test build, pictures only): Space preview, Esc, arrow navigation, selection following, zoom and rotate, information card, tray icon, single instance, welcome screen, open from the command line.
 - Redesigned repository front page with a banner.
 - Phase 1 documents: PRD, architecture, technical decisions, roadmap, task list, decision log.

@@ -2,6 +2,9 @@
 node_modules/
 dist/
 target/
+public/pdfjs/
+smoke-app/
+smoke-explorer/
 src-tauri/gen/
 
 # Local environment and secrets

@@ -21,7 +21,8 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 - [x] Tauri 2 + React + TypeScript + Tailwind — Done
 - [x] Tray, preview window, logging, single instance — Done: verified by the Windows CI smoke test (starts, interface loads, hook thread starts, picture visible with the expected pixel colour, second copy hands over its file). Tray menu not tested by hand
 - [x] About screen with the credit line — Builds; shown on the welcome screen
-- [ ] Settings window; launch at startup; theme choice; remember window size
+- [x] Launch at startup — Builds; registry code tested on the build machine; tray item not tested by hand
+- [ ] Settings window; theme choice; remember window size
 - [ ] Idle memory measured
 - [ ] Windows build verified and idle memory measured
 
@@ -38,11 +39,13 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 
 ## Phase 3 — Preview engine
 - [x] Image — Builds, CI smoke-tested; awaiting test on a real PC (`docs/APP-TEST.md`). TIFF not done
-- [ ] PDF  - [ ] Text/code  - [ ] Video  - [ ] Audio  - [ ] libmpv spike
+- [x] PDF, text/code, video, audio — Builds; awaiting test on a real PC (`docs/APP-TEST.md`). No syntax colouring, audio tags, fullscreen or PDF text selection
+- [ ] libmpv spike
 
 ## Phases 4–7
 - [ ] Explorer integration — built into the app; awaiting test on a real PC
-- [ ] UI refinement  - [ ] Optimisation and testing  - [ ] Installer and README
+- [ ] UI refinement  - [ ] Optimisation and testing
+- [x] Installer — Builds on CI; silent install and uninstall checked there; not tried by hand
 
 ## Release (after testing; gate in `docs/ROADMAP.md`)
 - [ ] Compile the Windows installer `.exe` — Todo

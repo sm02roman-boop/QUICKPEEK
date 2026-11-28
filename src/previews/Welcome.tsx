@@ -24,7 +24,7 @@ export function Welcome({ problem, token, backend }: { problem: string | null; t
         <p className="text-sm text-emerald-600 dark:text-emerald-400">Running in the system tray</p>
       )}
       <ol className="space-y-2 text-sm">
-        <li>Select a picture in File Explorer</li>
+        <li>Select a file in File Explorer</li>
         <li>
           Press <Key>Space</Key> to preview it
         </li>
@@ -33,7 +33,7 @@ export function Welcome({ problem, token, backend }: { problem: string | null; t
         </li>
       </ol>
       <p className="max-w-xs text-xs text-slate-500 dark:text-slate-400">
-        Early version: pictures only. PDF, text, video and audio previews are not available yet.
+        Pictures, PDF, text, video and audio. Other files show their details.
       </p>
       <p className="mt-2 text-sm font-semibold">Made with Love ❤️ by Roman</p>
       <p className="text-[11px] text-slate-500 dark:text-slate-400">Version {version} · No licence chosen yet</p>

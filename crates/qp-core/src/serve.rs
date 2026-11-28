@@ -30,6 +30,28 @@ impl Served {
     }
 }
 
+/// The pages that may read previewed files with a script: the app's own.
+const INTERFACE_ORIGINS: [&str; 2] = ["http://tauri.localhost", "tauri://localhost"];
+
+/// Headers that let the interface read a response. The interface and the files
+/// have different origins, so without them the webview hides the content.
+/// Other origins get nothing.
+pub fn cors_headers(origin: Option<&str>) -> Vec<(&'static str, String)> {
+    let Some(origin) = origin.filter(|origin| INTERFACE_ORIGINS.contains(origin)) else {
+        return Vec::new();
+    };
+    vec![
+        ("Access-Control-Allow-Origin", origin.to_owned()),
+        ("Access-Control-Allow-Methods", "GET".to_owned()),
+        ("Access-Control-Allow-Headers", "Range".to_owned()),
+        (
+            "Access-Control-Expose-Headers",
+            "Content-Range, Content-Length, Accept-Ranges".to_owned(),
+        ),
+        ("Vary", "Origin".to_owned()),
+    ]
+}
+
 /// Reads `path` as the request asks. The file is opened for this call only, so
 /// the preview never keeps it locked.
 pub fn serve(path: &Path, mime: &str, range_header: Option<&str>) -> Served {
@@ -134,6 +156,18 @@ mod tests {
         assert_eq!(served.status, 206);
         assert_eq!(served.body, b"234");
         assert_eq!(header(&served, "Content-Range"), Some("bytes 2-4/10"));
+    }
+
+    #[test]
+    fn only_the_interface_may_read_responses_from_a_script() {
+        let allowed = cors_headers(Some("http://tauri.localhost"));
+        assert!(allowed.contains(&(
+            "Access-Control-Allow-Origin",
+            "http://tauri.localhost".to_owned()
+        )));
+        assert!(cors_headers(Some("https://example.com")).is_empty());
+        assert!(cors_headers(Some("null")).is_empty());
+        assert!(cors_headers(None).is_empty());
     }
 
     #[test]

@@ -87,6 +87,8 @@ Notes:
 | Settings | Small `serde` JSON module with atomic writes | A plugin adds little |
 | Autostart, single instance, logging | Official Tauri plugins | Hand-rolled equivalents |
 
+Changes made while building (see `DECISIONS.md` D18–D20): the text view is our own instead of CodeMirror, audio tags are not read yet, and autostart does not use the plugin.
+
 ## 7. Dependencies
 
 Latest stable versions at research time. Exact versions get pinned by lock files in Phase 2.

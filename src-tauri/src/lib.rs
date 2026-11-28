@@ -7,6 +7,7 @@ mod platform;
 mod protocol;
 mod runtime;
 mod shared;
+mod sign_in;
 mod tray;
 
 use std::ffi::OsString;
@@ -19,6 +20,7 @@ use qp_core::controller::Event;
 use qp_core::settings::{self, Settings, Source};
 use qp_win::controls::Controls;
 use qp_win::focus_info::FocusInfo;
+use qp_win::startup;
 use tauri::{App, Manager, RunEvent, WindowEvent};
 
 use crate::shared::Shared;
@@ -30,11 +32,13 @@ pub fn run() -> tauri::Result<()> {
     tauri::Builder::default()
         // Must be first: a second copy would install a second keyboard hook.
         .plugin(tauri_plugin_single_instance::init(|app, arguments, cwd| {
-            if let Some(shared) = app.try_state::<Arc<Shared>>() {
-                shared.send(request_from(
+            if let Some(shared) = app.try_state::<Arc<Shared>>()
+                && let Some(request) = request_from(
                     arguments.into_iter().skip(1).map(OsString::from),
                     Path::new(&cwd),
-                ));
+                )
+            {
+                shared.send(request);
             }
         }))
         .plugin(
@@ -108,7 +112,9 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     runtime::start_keyboard(&shared)?;
 
     let directory = std::env::current_dir().unwrap_or_default();
-    shared.send(request_from(std::env::args_os().skip(1), &directory));
+    if let Some(request) = request_from(std::env::args_os().skip(1), &directory) {
+        shared.send(request);
+    }
     Ok(())
 }
 
@@ -130,20 +136,21 @@ fn load_settings(path: Option<&Path>) -> Settings {
 }
 
 /// `QuickPeek <file>` previews that file; without a file the welcome screen is
-/// shown.
+/// shown. When Windows starts the program at sign-in, nothing is shown.
 fn request_from(
     mut arguments: impl Iterator<Item = OsString>,
     directory: &Path,
-) -> Event<FocusInfo> {
+) -> Option<Event<FocusInfo>> {
     match arguments.next() {
+        Some(argument) if argument == startup::STARTUP_ARGUMENT => None,
         Some(file) => {
             let file = PathBuf::from(file);
-            Event::OpenPath(if file.is_absolute() {
+            Some(Event::OpenPath(if file.is_absolute() {
                 file
             } else {
                 directory.join(file)
-            })
+            }))
         }
-        None => Event::Welcome { problem: None },
+        None => Some(Event::Welcome { problem: None }),
     }
 }

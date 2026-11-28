@@ -10,6 +10,7 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{App, Manager};
 
 use crate::shared::Shared;
+use crate::sign_in;
 
 pub fn create(
     app: &App,
@@ -25,13 +26,33 @@ pub fn create(
         preferences.shortcut_enabled,
         None::<&str>,
     )?;
+    // The registry decides whether Windows starts the program, so it is read
+    // rather than remembered.
+    let at_sign_in = sign_in::refresh();
+    let startup = CheckMenuItem::with_id(
+        app,
+        "startup",
+        "Start with Windows",
+        at_sign_in.is_some(),
+        at_sign_in.unwrap_or(false),
+        None::<&str>,
+    )?;
     let about = MenuItem::with_id(app, "about", "About QuickPeek", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let exit = MenuItem::with_id(app, "exit", "Exit", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&shortcut, &about, &separator, &exit])?;
+    let menu = Menu::with_items(app, &[&shortcut, &startup, &about, &separator, &exit])?;
 
     let state = Arc::clone(shared);
     let preferences = Mutex::new(preferences);
+    let remember = move |change: &dyn Fn(&mut Settings)| {
+        let mut preferences = preferences.lock().unwrap_or_else(PoisonError::into_inner);
+        change(&mut preferences);
+        if let Some(path) = &settings_path
+            && let Err(error) = settings::save(path, &preferences)
+        {
+            log::error!("{error}");
+        }
+    };
     let mut tray = TrayIconBuilder::with_id("main")
         .tooltip("QuickPeek")
         .menu(&menu)
@@ -43,12 +64,19 @@ pub fn create(
                 if !enabled {
                     state.send(Event::Close);
                 }
-                let mut preferences = preferences.lock().unwrap_or_else(PoisonError::into_inner);
-                preferences.shortcut_enabled = enabled;
-                if let Some(path) = &settings_path
-                    && let Err(error) = settings::save(path, &preferences)
-                {
-                    log::error!("{error}");
+                remember(&|preferences| preferences.shortcut_enabled = enabled);
+            }
+            "startup" => {
+                let wanted = startup.is_checked().unwrap_or(false);
+                match sign_in::set(wanted) {
+                    Ok(()) => remember(&|preferences| preferences.launch_at_startup = wanted),
+                    Err(error) => {
+                        log::error!("cannot change starting with Windows: {error}");
+                        // The mark must keep showing what is really set.
+                        if let Err(error) = startup.set_checked(!wanted) {
+                            log::error!("cannot update the menu: {error}");
+                        }
+                    }
                 }
             }
             "about" => state.send(Event::Welcome { problem: None }),

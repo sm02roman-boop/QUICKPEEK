@@ -47,6 +47,10 @@ impl Platform for AppPlatform {
     }
 
     fn present(&mut self, preview: &Preview) {
+        // Only the kind of content is logged, never names or paths.
+        if let Content::Item(description) = &preview.content {
+            log::info!("presenting {:?}", description.view);
+        }
         let payload = Payload::new(preview);
         let file = match (&preview.file, &preview.content) {
             (Some(path), Content::Item(description)) => description.mime.map(|mime| ServedFile {
@@ -72,6 +76,7 @@ impl Platform for AppPlatform {
     fn hide(&mut self, origin: Option<&FocusInfo>) {
         let origin = origin.map(|focus| focus.foreground);
         system::hide(&self.app, origin);
+        log::info!("preview hidden");
         // Drop the picture and revoke access to the file.
         self.shared.publish(None, None);
         self.emit(None);

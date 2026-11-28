@@ -7,16 +7,19 @@ use tauri::http::{Method, Request, Response};
 use crate::shared::Shared;
 
 pub fn respond(shared: &Shared, request: &Request<Vec<u8>>) -> Response<Vec<u8>> {
-    let served = if request.method() == Method::GET {
+    let header = |name: &str| {
+        request
+            .headers()
+            .get(name)
+            .and_then(|value| value.to_str().ok())
+    };
+    let mut served = if request.method() == Method::OPTIONS {
+        // The webview asks first whether a script may send a `Range` header.
+        Served::empty(204)
+    } else if request.method() == Method::GET {
         let token = request.uri().path().trim_start_matches('/');
         match shared.served(token) {
-            Some(file) => {
-                let range = request
-                    .headers()
-                    .get("range")
-                    .and_then(|value| value.to_str().ok());
-                serve::serve(&file.path, file.mime, range)
-            }
+            Some(file) => serve::serve(&file.path, file.mime, header("range")),
             None => Served::empty(404),
         }
     } else {
@@ -29,6 +32,7 @@ pub fn respond(shared: &Shared, request: &Request<Vec<u8>>) -> Response<Vec<u8>>
             served.status
         );
     }
+    served.headers.extend(serve::cors_headers(header("origin")));
     let mut response = Response::builder().status(served.status);
     for (name, value) in served.headers {
         response = response.header(name, value);

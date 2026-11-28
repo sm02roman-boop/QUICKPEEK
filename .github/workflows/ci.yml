@@ -16,7 +16,7 @@ jobs:
   windows:
     name: Windows build and test
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       # Actions are pinned to a commit so that a moved tag cannot change them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -91,8 +91,9 @@ jobs:
           path: package/
           if-no-files-found: error
 
+      # Builds the program and its installer.
       - name: Build QuickPeek
-        run: npx tauri build --no-bundle
+        run: npx tauri build
 
       - name: Check that no extra runtime is needed by the app
         run: |
@@ -103,12 +104,30 @@ jobs:
       - name: Smoke test the app
         run: .\scripts\smoke-app.ps1
 
+      - name: Smoke test keys in File Explorer
+        run: .\scripts\smoke-explorer.ps1
+
+      - name: Smoke test the installer
+        run: .\scripts\smoke-installer.ps1
+
+      # The runner's own screen and logs, to see why a smoke test failed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: smoke-diagnostics
+          path: |
+            smoke-app/screen.png
+            smoke-explorer/screen.png
+            smoke-explorer/probe.log
+          if-no-files-found: ignore
+
       - name: Package the app
         run: |
           New-Item -ItemType Directory -Force app-package | Out-Null
-          Copy-Item target\release\QuickPeek.exe app-package
-          $hash = (Get-FileHash app-package\QuickPeek.exe -Algorithm SHA256).Hash
-          "$hash  QuickPeek.exe" | Tee-Object -FilePath app-package\QuickPeek.exe.sha256
+          Copy-Item target\release\QuickPeek.exe, target\release\bundle\nsis\*-setup.exe, docs\APP-TEST.md app-package
+          Get-ChildItem app-package\*.exe | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)  $($_.Name)"
+          } | Tee-Object -FilePath app-package\SHA256SUMS.txt
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

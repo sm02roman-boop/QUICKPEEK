@@ -142,6 +142,7 @@ The tab-matching technique is the same one QuickLook uses in production. It reli
 - The webview never receives file-system permission. No `fs` or `shell` plugin.
 - Rust registers a `qp` protocol. Each preview gets a random token mapped to exactly one file. URLs contain the token, never a path, which removes path traversal from the frontend surface. Tauri's `asset` protocol is not used because it would need a scope covering the whole disk.
 - Range responses are capped (start at 4 MB). Responses are fully buffered, and very large custom-protocol bodies are known to crash WebView2 ([wry#1906](https://github.com/tauri-apps/wry/pull/1906)).
+- Responses can be read by a script only from the app's own origin.
 - Strict CSP: only app and `qp` origins. Remote loads blocked. SVG is rendered through `<img>`, Markdown without raw HTML, PDF without document scripting.
 - Capabilities are declared per window with only the commands that window needs.
 - Open with default app asks for confirmation on executable and script types.
@@ -156,8 +157,8 @@ The tab-matching technique is the same one QuickLook uses in production. It reli
 |---|---|---|
 | Image | Probe dimensions; TIFF → PNG; downscale above a pixel limit | `<img>` with fit, 1:1, zoom, pan, rotate |
 | PDF | Range serving | pdf.js: pages, zoom, text layer |
-| Text / code | BOM and encoding detection, size cap with visible "truncated" notice | CodeMirror 6 read-only; react-markdown; virtualised CSV table; formatted JSON/XML |
-| Audio | Tags and artwork (`lofty`) | `<audio>` with custom controls |
+| Text / code | Serves the requested part of the file | Encoding detection, first 2 MB with a notice, own line view; react-markdown; CSV table; indented JSON |
+| Audio | Range serving | The webview's player (tags and artwork planned) |
 | Video | Range serving, container info | `<video>`; clear fallback card when the codec is unsupported |
 | Other | File metadata | Info card |
 

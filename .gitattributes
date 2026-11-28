@@ -1,2 +1,7 @@
 # Same line endings on the Mac and in the Windows VM.
 * text=auto eol=lf
+# Test files must stay byte for byte as written.
+tests/fixtures/*.pdf binary
+tests/fixtures/*.wav binary
+tests/fixtures/*.mp4 binary
+tests/fixtures/*.webm binary

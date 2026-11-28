@@ -21,3 +21,7 @@ Short record. Reasoning is in `docs/TECHNICAL-DECISIONS.md` and `docs/ARCHITECTU
 | D15 | 2026-11-28 | Publish the `.exe` as a GitHub Release asset; never commit binaries into git history | Proposed |
 | D16 | 2026-11-28 | About screen credit: "Made with Love ❤️ by Roman" | Accepted (owner confirmed the wording) |
 | D17 | 2026-11-28 | While a preview is visible, re-read the Explorer selection every 200 ms; nothing while hidden | Accepted for 0.1.0, revisit with events |
+| D18 | 2026-11-28 | PDF with pdf.js (legacy build, no document scripting), Markdown with react-markdown and remark-gfm; replaces the PDF and text parts of D7 | Accepted (owner approved the packages) |
+| D19 | 2026-11-28 | Text viewer and CSV, JSON handling are our own code; no CodeMirror, so no syntax colouring yet. No audio tags (`lofty`) yet | Accepted for 0.2.0 |
+| D20 | 2026-11-28 | Start with Windows through the user's `Run` registry key with our own small code, not the autostart plugin: no new dependency | Accepted for 0.2.0 |
+| D21 | 2026-11-28 | NSIS installer, per user, built by CI | Accepted (owner approved) |

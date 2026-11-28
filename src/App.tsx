@@ -1,10 +1,29 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import { TitleBar } from "./components/TitleBar";
+import { ViewerBoundary } from "./components/ViewerBoundary";
+import { Fallback } from "./previews/Fallback";
 import { ImagePreview } from "./previews/ImagePreview";
 import { InfoCard } from "./previews/InfoCard";
+import { MediaPreview } from "./previews/MediaPreview";
 import { Welcome } from "./previews/Welcome";
 import type { Backend, Payload } from "./services/backend";
+
+// Loaded when first needed, so that start-up stays light.
+const PdfPreview = lazy(() => import("./previews/PdfPreview"));
+const TextPreview = lazy(() => import("./previews/TextPreview"));
+
+const VIEWERS = { image: ImagePreview, pdf: PdfPreview, text: TextPreview, video: MediaPreview, audio: MediaPreview };
+
+/** How far each key moves a document, given the height of the view. */
+const SCROLL: Record<string, (height: number) => number> = {
+  ArrowUp: () => -60,
+  ArrowDown: () => 60,
+  PageUp: (height) => -height * 0.9,
+  PageDown: (height) => height * 0.9,
+  Home: () => -1e9,
+  End: () => 1e9,
+};
 
 export function App({ backend }: { backend: Backend }) {
   const [payload, setPayload] = useState<Payload | null>(null);
@@ -45,6 +64,12 @@ export function App({ backend }: { backend: Backend }) {
       } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
         backend.step(event.key === "ArrowRight");
+      } else if (event.key in SCROLL) {
+        const view = document.querySelector("[data-scroll]");
+        if (view) {
+          event.preventDefault();
+          view.scrollBy({ top: SCROLL[event.key]!(view.clientHeight) });
+        }
       }
     };
     // Closing on release keeps the held key from reaching Explorer afterwards.
@@ -82,18 +107,32 @@ export function App({ backend }: { backend: Backend }) {
       />
       {payload === null || content === undefined ? null : content.type === "welcome" ? (
         <Welcome key={payload.token} token={payload.token} problem={content.problem} backend={backend} />
-      ) : content.view === "image" && payload.url ? (
-        <ImagePreview
+      ) : content.view !== "file" && content.view !== "folder" && payload.url ? (
+        <ViewerBoundary
           key={payload.token}
-          token={payload.token}
-          url={payload.url}
-          item={content}
-          backend={backend}
-          showDetails={showDetails}
-        />
+          fallback={
+            <Fallback item={content} note="This file could not be displayed." token={payload.token} backend={backend} />
+          }
+        >
+          <Suspense fallback={null}>
+            <Viewer
+              view={content.view}
+              token={payload.token}
+              url={payload.url}
+              item={content}
+              backend={backend}
+              showDetails={showDetails}
+            />
+          </Suspense>
+        </ViewerBoundary>
       ) : (
         <InfoCard key={payload.token} token={payload.token} item={content} backend={backend} />
       )}
     </div>
   );
+}
+
+function Viewer({ view, ...props }: { view: keyof typeof VIEWERS } & Parameters<typeof ImagePreview>[0]) {
+  const Chosen = VIEWERS[view];
+  return <Chosen {...props} />;
 }
