@@ -2,7 +2,7 @@
 
 Spacebar file preview for Windows File Explorer, inspired by macOS Quick Look. Planned stack: Rust, Tauri 2, React, TypeScript, Tailwind CSS.
 
-> **Status: early development.** The core library and a diagnostic tool (`qp-probe`) exist, with unit tests for the platform-independent logic. There is no app, build or download yet, and nothing has been run on Windows.
+> **Status: early development.** The core library and a diagnostic tool (`qp-probe`) exist, with unit tests for the platform-independent logic. There is no app or release yet. The code builds and its unit tests pass on Windows in CI; Explorer integration has not been tried on a real desktop.
 
 ## Intended behaviour
 

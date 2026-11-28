@@ -2,7 +2,7 @@
 
 Purpose: prove on real Windows that QuickPeek can tell **when** Space is meant for a file and **which** file is selected. Until this passes, the design in `ARCHITECTURE.md` section 3 is unproven.
 
-State on 2026-11-28: `qp-probe` type-checks and lints for Windows. **It has never been linked or run**, so expect to find problems.
+State on 2026-11-28: `qp-probe` builds on a GitHub Windows runner, where its unit tests pass and it starts and installs its hooks. **It has never been tried against a real Explorer window**, so expect to find problems.
 
 ## Before you start
 
