@@ -33,8 +33,20 @@ Size: S (small), M (medium), L (large). Sizes are relative, not time estimates.
 ## Phase 4 / 6 test matrix
 Small files · very large images · large video · corrupt files · unsupported formats · Unicode names · long paths · network and cloud files · multiple monitors · 100–250 % scaling · 100 open/close cycles · memory and CPU · shortcut conflicts, including Peek and QuickLook installed · standard and elevated Explorer · sleep and resume.
 
+## Release gate (Phase 7)
+Owner instruction: once testing is done, compile the `.exe` and publish it to GitHub. All of these come first:
+
+- [ ] Phase 4 / 6 test matrix run and results recorded; no open crash, data-loss or typing-interference bug
+- [ ] Installer installs, upgrades and uninstalls cleanly on a clean VM snapshot
+- [ ] Source for the build is committed and pushed, and the version is tagged
+- [ ] Release holds the `-setup.exe` and its SHA-256 checksum
+- [ ] Release notes say the build is unsigned and list what was not tested (anything only a physical PC can prove)
+- [ ] A repository licence is chosen
+
+The binary goes into GitHub Releases, not into the repository: files committed to git stay in its history, and GitHub rejects files over 100 MB.
+
 ## Next step (Phase 2A)
-1. Choose the Windows test environment.
+1. Set up the Windows VM: [WINDOWS-VM.md](WINDOWS-VM.md).
 2. Install Rust (rustup, stable ≥ 1.90) on the development machine; on Windows also MSVC Build Tools and WebView2.
 3. Create the Cargo workspace and Tauri project.
 4. Build `qp-core` skeleton with tests, then `qp-probe`.

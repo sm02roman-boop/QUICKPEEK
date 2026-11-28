@@ -6,17 +6,24 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 - [x] Assess development environment — Done (commands run on the host, 2026-11-28)
 - [x] Research Explorer integration, media backends, licences, versions — Done (desk research; nothing run on Windows)
 - [x] PRD, architecture, technical decisions, roadmap — Done (drafts)
-- [ ] Owner chooses the Windows test environment — Todo
+- [x] Owner chooses the Windows test environment — Done: VM on the Mac
 - [ ] Owner reviews the architecture and proposed decisions — Todo
 
-## Phase 2A — Foundation (Blocked: Rust not installed)
-- [ ] Install Rust toolchain
-- [ ] Cargo workspace, Tauri 2 + React + TypeScript + Tailwind
-- [ ] `qp-core` skeleton: classify, key decision, settings, range, with unit tests
+## Windows VM (see `docs/WINDOWS-VM.md`)
+- [ ] Owner: install VMware Fusion Pro — Todo
+- [ ] Owner: download Windows 11 x64 ISO and install the VM — Todo
+- [ ] Developer tools inside the VM — Todo
+
+## Phase 2A — Foundation (in progress)
+- [x] Install Rust toolchain on the Mac — Done: 1.100.1 with the `x86_64-pc-windows-msvc` target
+- [x] Cargo workspace — Done
+- [x] `qp-core`: classify, key decision, settings, range — Done: 52 unit tests pass on macOS; clippy clean for the macOS and Windows targets. Tests not yet run on Windows; minimum Rust 1.90 not verified
+- [ ] Tauri 2 + React + TypeScript + Tailwind
 - [ ] Tray, settings window, preview window, logging, error type
+- [ ] About screen with the credit line (`docs/PRD.md`)
 - [ ] Windows build verified and idle memory measured
 
-## Phase 2B — Explorer spike (Blocked: no Windows environment)
+## Phase 2B — Explorer spike (Blocked: VM not set up)
 - [ ] `qp-probe`; checklist in `docs/ROADMAP.md`
 
 ## Phase 3 — Preview engine
@@ -25,5 +32,11 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 ## Phases 4–7
 - [ ] Explorer integration  - [ ] UI refinement  - [ ] Optimisation and testing  - [ ] Installer and README
 
+## Release (after testing; gate in `docs/ROADMAP.md`)
+- [ ] Compile the Windows installer `.exe` — Todo
+- [ ] Publish it to GitHub — Todo
+
 ## Progress log
 - 2026-11-28: Phase 1 documents written and published to GitHub. No application code yet.
+- 2026-11-28: VM chosen for testing; setup guide written (not yet executed).
+- 2026-11-28: Rust installed on the Mac; `qp-core` written and tested. Review found and fixed two bugs (text containing a file signature classified as media; AltGr not counted as typing).

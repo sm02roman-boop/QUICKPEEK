@@ -15,3 +15,8 @@ Short record. Reasoning is in `docs/TECHNICAL-DECISIONS.md` and `docs/ARCHITECTU
 | D9 | 2026-11-28 | No GPL dependencies or copied GPL code | Proposed |
 | D10 | 2026-11-28 | Windows 11 primary, Windows 10 22H2 best effort | Proposed |
 | D11 | 2026-11-28 | Explorer spike before preview engine | Proposed |
+| D12 | 2026-11-28 | Windows testing in a VM on the development Mac | Accepted (owner) |
+| D13 | 2026-11-28 | VMware Fusion Pro as the VM software | Proposed |
+| D14 | 2026-11-28 | After testing passes, compile the Windows `.exe` and publish it to GitHub | Accepted (owner) |
+| D15 | 2026-11-28 | Publish the `.exe` as a GitHub Release asset; never commit binaries into git history | Proposed |
+| D16 | 2026-11-28 | About screen credit: "Made with Love ❤️ by Roman" | Requested (owner); wording corrected, awaiting confirmation |

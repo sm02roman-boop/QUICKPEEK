@@ -50,6 +50,11 @@ Phase 1 assumption: build it as requested, optimise for 1 and 3, and keep depend
 - Windows Share sheet, multi-selection, Open/Save dialogs, third-party file managers.
 - Office documents, archives.
 
+### About screen
+Tray menu → **About QuickPeek** shows the app name, version, licence information and this credit line:
+
+> Made with Love ❤️ by Roman
+
 ## 5. Behaviour and keyboard
 
 | Key | Explorer focused | Preview window focused |

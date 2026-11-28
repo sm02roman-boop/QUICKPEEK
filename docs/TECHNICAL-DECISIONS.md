@@ -8,7 +8,7 @@ Researched 2026-11-28. Confidence labels: **High** (documented or directly obser
 |---|---|
 | Host OS | macOS 15, Intel x86_64 |
 | Windows | **Not available.** No virtual machine software found in `/Applications` or on PATH |
-| rustc / cargo / rustup | **Not installed** |
+| rustc / cargo / rustup | Not installed at first assessment; 1.100.1 installed later the same day, with the `x86_64-pc-windows-msvc` target |
 | Node.js / npm | 24.22.3 / 11.19.1 |
 | git | 2.39.5 |
 | GitHub CLI | 2.106.0 |
@@ -38,6 +38,8 @@ Researched 2026-11-28. Confidence labels: **High** (documented or directly obser
 | D. Boot Camp on this Mac | Native performance | Officially Windows 10 only; repartitions the disk; no side-by-side development |
 
 C is a useful complement to A or B, never a substitute.
+
+**Chosen: B** (2026-11-28). Setup and limits: [WINDOWS-VM.md](WINDOWS-VM.md).
 
 ## 3. Stack
 
