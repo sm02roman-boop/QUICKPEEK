@@ -42,6 +42,7 @@ Owner instruction: once testing is done, compile the `.exe` and publish it to Gi
 - [ ] Release holds the `-setup.exe` and its SHA-256 checksum
 - [ ] Release notes say the build is unsigned and list what was not tested (anything only a physical PC can prove)
 - [ ] A repository licence is chosen
+- [ ] Licence texts of all bundled third-party code ship with the installer
 
 The binary goes into GitHub Releases, not into the repository: files committed to git stay in its history, and GitHub rejects files over 100 MB.
 

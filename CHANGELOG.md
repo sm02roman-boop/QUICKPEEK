@@ -2,9 +2,14 @@
 
 All notable changes to QuickPeek.
 
+## qp-probe 0.1.0 — 2026-11-28
+
+Diagnostic tool only, not the QuickPeek app. [Release page](https://github.com/sm02roman-boop/QUICKPEEK/releases/tag/qp-probe-v0.1.0).
+
 ## [Unreleased]
 
 ### Added
+- Redesigned repository front page with a banner.
 - Phase 1 documents: PRD, architecture, technical decisions, roadmap, task list, decision log.
 - Windows VM setup guide.
 - `qp-win` crate and the `qp-probe` diagnostic tool for the Explorer spike, with instructions in `docs/SPIKE.md` (not yet tried against a real Explorer window).

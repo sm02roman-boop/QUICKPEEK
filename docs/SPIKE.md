@@ -14,9 +14,9 @@ State on 2026-11-28: `qp-probe` builds on a GitHub Windows runner, where its uni
 
 ## Get the program
 
-**Download (no developer tools needed).** On GitHub, open **Actions** → the latest successful **CI** run on `main` → artifact `qp-probe-windows-x64`. You must be signed in to GitHub, and artifacts expire (90 days by default). Unzip it.
+**Download (no developer tools needed).** Get `qp-probe.exe` from the [release](https://github.com/sm02roman-boop/QUICKPEEK/releases/tag/qp-probe-v0.1.0). For a newer build, on GitHub open **Actions** → the latest successful **CI** run on `main` → artifact `qp-probe-windows-x64`. You must be signed in to GitHub, and artifacts expire (90 days by default). Unzip it.
 
-The program is unsigned, so Windows SmartScreen may warn about it. Run it only if it came from this repository's own Actions page and its hash matches `qp-probe.exe.sha256`:
+The program is unsigned, so Windows SmartScreen may warn about it. Run it only if it came from this repository's own Releases or Actions page and its hash matches `qp-probe.exe.sha256`:
 
 ```powershell
 Get-FileHash .\qp-probe.exe -Algorithm SHA256

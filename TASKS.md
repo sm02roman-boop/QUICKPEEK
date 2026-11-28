@@ -45,3 +45,5 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 - 2026-11-28: Rust installed on the Mac; `qp-core` written and tested. Review found and fixed two bugs (text containing a file signature classified as media; AltGr not counted as typing).
 - 2026-11-28: `qp-win` and `qp-probe` written; 69 tests pass on macOS.
 - 2026-11-28: first Windows CI run passed; `qp-probe.exe` available as a build artifact.
+- 2026-11-28: published [pre-release `qp-probe-v0.1.0`](https://github.com/sm02roman-boop/QUICKPEEK/releases/tag/qp-probe-v0.1.0) (test tool only, owner request). This is not the app release.
+- 2026-11-28: GitHub page redesigned (banner, README, About). The `qp-probe` release was marked as a regular release at the owner's request, so that its name shows on the repository page.
