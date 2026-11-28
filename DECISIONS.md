@@ -1,0 +1,17 @@
+# Decision log
+
+Short record. Reasoning is in `docs/TECHNICAL-DECISIONS.md` and `docs/ARCHITECTURE.md`. "Proposed" becomes "Accepted" when the owner confirms or the validating test passes.
+
+| ID | Date | Decision | Status |
+|---|---|---|---|
+| D1 | 2026-11-28 | Tauri 2, Rust, React, TypeScript, Tailwind | Accepted (brief) |
+| D2 | 2026-11-28 | Cargo workspace: `qp-core` (portable), `qp-win` (all unsafe), `src-tauri` | Proposed |
+| D3 | 2026-11-28 | Low-level keyboard hook with allow-list, fail open | Proposed, needs spike |
+| D4 | 2026-11-28 | Selection via Shell COM; Windows 11 active tab via `ShellTabWindowClass` | Proposed, needs spike |
+| D5 | 2026-11-28 | Preview window shown without activation | Proposed, needs spike |
+| D6 | 2026-11-28 | Tokenised `qp` protocol instead of broad asset scope | Proposed, needs throughput test |
+| D7 | 2026-11-28 | pdf.js, CodeMirror 6, `image`, `lofty` | Proposed |
+| D8 | 2026-11-28 | Video: WebView2 first; LGPL libmpv optional after spike and approval | Proposed |
+| D9 | 2026-11-28 | No GPL dependencies or copied GPL code | Proposed |
+| D10 | 2026-11-28 | Windows 11 primary, Windows 10 22H2 best effort | Proposed |
+| D11 | 2026-11-28 | Explorer spike before preview engine | Proposed |
