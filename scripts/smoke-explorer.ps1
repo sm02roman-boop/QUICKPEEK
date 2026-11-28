@@ -9,7 +9,7 @@ $folder = (New-Item -ItemType Directory -Force (Join-Path $work 'qp files')).Ful
 New-Picture (Join-Path $folder 'a first.png') 640 480
 New-Picture (Join-Path $folder 'b second.png') 300 500
 
-$space = [byte]0x20; $escape = [byte]0x1B; $right = [byte]0x27; $f2 = [byte]0x71; $homeKey = [byte]0x24
+$space = [byte]0x20; $escape = [byte]0x1B; $right = [byte]0x27; $f2 = [byte]0x71
 # Longer than the pause that tells typing apart from a shortcut.
 function Wait-Quiet { Start-Sleep -Milliseconds 1500 }
 
@@ -36,19 +36,44 @@ try {
     if ([Win]::GetForegroundWindow() -ne $explorer.Handle) { throw "File Explorer is not in front, but: $([Win]::Foreground().Class)" }
     Wait-Quiet
 
-    'Space with nothing selected, or with a selection, never reports a failure'
-    [Win]::Press($space, $false)
-    Start-Sleep -Seconds 2
-    if (Test-Log '[WARN]') { throw 'pressing Space produced a warning' }
-    if (Get-PreviewWindow $process | Where-Object Visible) {
-        Set-LogMark
-        [Win]::Press($escape, $false)
-        Wait-Log 'preview hidden' 15
+    # Windows' own account of the window, independent of QuickPeek.
+    $shell = New-Object -ComObject Shell.Application
+    function Get-View {
+        $found = $shell.Windows() | Where-Object { $_.HWND -eq [int64]$explorer.Handle } | Select-Object -First 1
+        if (-not $found) { throw 'the shell does not list the Explorer window' }
+        $found.Document
     }
-    # Opening a folder does not always select the file asked for, so select the
-    # first one with the keyboard.
-    Wait-Quiet
-    [Win]::Press($homeKey, $true)
+    function Show-View($when) {
+        $view = Get-View
+        $names = @($view.SelectedItems() | ForEach-Object { $_.Name })
+        Write-Host "$when : folder '$($view.Folder.Self.Path)', $($view.Folder.Items().Count) items, selected: $($names -join ', ')"
+        $names.Count
+    }
+    "Windows $([Environment]::OSVersion.Version)"
+    $before = Show-View 'as opened'
+
+    if ($before -eq 0) {
+        'Space with nothing selected stays quiet'
+        Set-LogMark
+        [Win]::Press($space, $false)
+        Start-Sleep -Seconds 2
+        if (Test-Log '[WARN]') { throw 'pressing Space produced a warning' }
+        if (Test-Log 'presenting') { throw 'a preview opened with nothing selected' }
+    }
+
+    # Opening a folder does not always select the file asked for.
+    $until = (Get-Date).AddSeconds(20)
+    do {
+        $view = Get-View
+        $item = $view.Folder.ParseName('a first.png')
+        if ($item) {
+            # Select it, deselect the others, show it and give it the focus.
+            $view.SelectItem($item, 1 + 4 + 8 + 16)
+        }
+        Start-Sleep -Seconds 1
+        $count = Show-View 'after selecting'
+    } until ($count -eq 1 -or (Get-Date) -gt $until)
+    if ($count -ne 1) { throw 'this machine could not select a file in File Explorer' }
     Wait-Quiet
 
     'Space opens the selected file'
