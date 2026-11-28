@@ -16,7 +16,8 @@ function Install {
 }
 
 Install
-foreach ($path in $app, (Join-Path $folder 'uninstall.exe'), $shortcut) {
+$notices = Join-Path $folder 'THIRD-PARTY-NOTICES.txt'
+foreach ($path in $app, $notices, (Join-Path $folder 'uninstall.exe'), $shortcut) {
     if (-not (Test-Path -LiteralPath $path)) { throw "missing after install: $path" }
 }
 

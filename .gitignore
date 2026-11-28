@@ -3,6 +3,7 @@ node_modules/
 dist/
 target/
 public/pdfjs/
+src-tauri/THIRD-PARTY-NOTICES.txt
 smoke-app/
 smoke-explorer/
 src-tauri/gen/

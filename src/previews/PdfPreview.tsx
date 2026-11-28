@@ -84,6 +84,9 @@ export default function PdfPreview(props: {
       disableAutoFetch: true,
       cMapUrl: asset("cmaps"),
       cMapPacked: true,
+      // Missing standard fonts come from the computer; only the symbol fonts
+      // are taken from the app (see scripts/copy-pdf-assets.mjs).
+      useSystemFonts: true,
       standardFontDataUrl: asset("standard_fonts"),
       wasmUrl: asset("wasm"),
       iccUrl: asset("iccs"),

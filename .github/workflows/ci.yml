@@ -91,9 +91,12 @@ jobs:
           path: package/
           if-no-files-found: error
 
-      # Builds the program and its installer.
+      - name: Collect the licences of the included software
+        run: node scripts/third-party-notices.mjs
+
+      # Builds the program and its installer, which carries those licences.
       - name: Build QuickPeek
-        run: npx tauri build
+        run: npx tauri build --config src-tauri/tauri.release.conf.json
 
       - name: Check that no extra runtime is needed by the app
         run: |
@@ -124,7 +127,7 @@ jobs:
       - name: Package the app
         run: |
           New-Item -ItemType Directory -Force app-package | Out-Null
-          Copy-Item target\release\QuickPeek.exe, target\release\bundle\nsis\*-setup.exe, docs\APP-TEST.md app-package
+          Copy-Item target\release\QuickPeek.exe, target\release\bundle\nsis\*-setup.exe, docs\APP-TEST.md, src-tauri\THIRD-PARTY-NOTICES.txt app-package
           Get-ChildItem app-package\*.exe | ForEach-Object {
             "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)  $($_.Name)"
           } | Tee-Object -FilePath app-package\SHA256SUMS.txt
