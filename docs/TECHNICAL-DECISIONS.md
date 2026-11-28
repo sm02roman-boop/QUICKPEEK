@@ -23,7 +23,7 @@ Researched 2026-11-28. Confidence labels: **High** (documented or directly obser
 |---|---|---|
 | `qp-core` build and tests | Yes, after installing Rust | Yes |
 | Frontend build and tests | Yes | Yes |
-| Type-check `qp-win` for Windows | Expected (Medium) | Yes |
+| Type-check `qp-win` for Windows | Yes (confirmed 2026-11-28); linking fails without MSVC | Yes |
 | Build and run the app | No | Yes |
 | Explorer integration, DPI, multi-monitor, performance | **No** | Real machine preferred |
 | Installer | NSIS cross-build is possible with caveats ([Tauri docs](https://v2.tauri.app/distribute/windows-installer/)); MSI no | Yes |

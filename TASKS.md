@@ -23,8 +23,10 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 - [ ] About screen with the credit line (`docs/PRD.md`)
 - [ ] Windows build verified and idle memory measured
 
-## Phase 2B — Explorer spike (Blocked: VM not set up)
-- [ ] `qp-probe`; checklist in `docs/ROADMAP.md`
+## Phase 2B — Explorer spike (running it is blocked: VM not set up)
+- [x] `qp-probe` written — Builds, untested: type-checks and lints for Windows; plain logic tested on macOS; never linked or run
+- [ ] Link and run on Windows — Todo
+- [ ] Spike checklist in `docs/SPIKE.md` — Todo
 
 ## Phase 3 — Preview engine
 - [ ] Image  - [ ] PDF  - [ ] Text/code  - [ ] Video  - [ ] Audio  - [ ] libmpv spike
@@ -40,3 +42,4 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 - 2026-11-28: Phase 1 documents written and published to GitHub. No application code yet.
 - 2026-11-28: VM chosen for testing; setup guide written (not yet executed).
 - 2026-11-28: Rust installed on the Mac; `qp-core` written and tested. Review found and fixed two bugs (text containing a file signature classified as media; AltGr not counted as typing).
+- 2026-11-28: `qp-win` and `qp-probe` written; 69 tests pass on macOS.

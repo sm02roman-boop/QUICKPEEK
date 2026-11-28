@@ -17,7 +17,7 @@ Size: S (small), M (medium), L (large). Sizes are relative, not time estimates.
 | 7. Production build | S | Yes | Installer installs, upgrades and uninstalls cleanly on a clean machine |
 
 ## Phase 2B spike checklist
-`qp-probe` is a console tool that logs the foreground class, focus chain, caret flags and resolved selection, without suppressing keys at first.
+`qp-probe` is a console tool that logs the foreground class, focus chain, caret flags and resolved selection, without suppressing keys at first. Step-by-step instructions: [SPIKE.md](SPIKE.md).
 
 - [ ] Selection path correct in Details, List, Icons and Tiles views
 - [ ] Two windows, and several tabs in one window: always the active one
@@ -48,5 +48,5 @@ The binary goes into GitHub Releases, not into the repository: files committed t
 ## Next step (Phase 2A)
 1. Set up the Windows VM: [WINDOWS-VM.md](WINDOWS-VM.md).
 2. Install Rust (rustup, stable ≥ 1.90) on the development machine; on Windows also MSVC Build Tools and WebView2.
-3. Create the Cargo workspace and Tauri project.
-4. Build `qp-core` skeleton with tests, then `qp-probe`.
+3. Build and run `qp-probe` in the VM ([SPIKE.md](SPIKE.md)).
+4. Create the Tauri project once the spike confirms the design.

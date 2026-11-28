@@ -2,7 +2,7 @@
 
 Spacebar file preview for Windows File Explorer, inspired by macOS Quick Look. Planned stack: Rust, Tauri 2, React, TypeScript, Tailwind CSS.
 
-> **Status: early development.** The platform-independent core library exists with unit tests. There is no app, build or download yet, and nothing has been run on Windows.
+> **Status: early development.** The core library and a diagnostic tool (`qp-probe`) exist, with unit tests for the platform-independent logic. There is no app, build or download yet, and nothing has been run on Windows.
 
 ## Intended behaviour
 
@@ -25,6 +25,7 @@ cargo test
 | [Technical decisions](docs/TECHNICAL-DECISIONS.md) | Environment, backend choices, dependencies, risks |
 | [Roadmap](docs/ROADMAP.md) | Phases, exit gates, test matrix |
 | [Windows VM setup](docs/WINDOWS-VM.md) | Test environment on a Mac |
+| [Explorer spike](docs/SPIKE.md) | How to run `qp-probe` and what to check |
 | [Tasks](TASKS.md) | Current progress |
 | [Decision log](DECISIONS.md) | Accepted and proposed decisions |
 | [Changelog](CHANGELOG.md) | Changes |

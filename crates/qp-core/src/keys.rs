@@ -59,6 +59,29 @@ pub enum Key {
     Other,
 }
 
+impl Key {
+    /// Maps a Windows virtual-key code.
+    pub fn from_virtual_key(code: u32) -> Self {
+        match code {
+            0x20 => Self::Space,
+            0x1B => Self::Escape,
+            0x25 => Self::Left,
+            0x27 => Self::Right,
+            // Digits, letters, numeric keypad, punctuation, input method
+            // editors and synthesised Unicode characters.
+            0x30..=0x39
+            | 0x41..=0x5A
+            | 0x60..=0x6F
+            | 0xBA..=0xC0
+            | 0xDB..=0xDF
+            | 0xE2
+            | 0xE5
+            | 0xE7 => Self::Character,
+            _ => Self::Other,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Modifiers {
     pub ctrl: bool,
@@ -285,6 +308,31 @@ mod tests {
             focus_in_shell_view: true,
             caret_active: false,
             modal_loop_active: false,
+        }
+    }
+
+    #[test]
+    fn virtual_key_codes_map_to_keys() {
+        let cases = [
+            (0x20, Key::Space),
+            (0x1B, Key::Escape),
+            (0x25, Key::Left),
+            (0x27, Key::Right),
+            (u32::from(b'A'), Key::Character),
+            (u32::from(b'7'), Key::Character),
+            (0x61, Key::Character),
+            (0xBE, Key::Character),
+            (0xE7, Key::Character),
+            // Up, Down, Enter, Tab, Shift, F5.
+            (0x26, Key::Other),
+            (0x28, Key::Other),
+            (0x0D, Key::Other),
+            (0x09, Key::Other),
+            (0x10, Key::Other),
+            (0x74, Key::Other),
+        ];
+        for (code, key) in cases {
+            assert_eq!(Key::from_virtual_key(code), key, "{code:#x}");
         }
     }
 

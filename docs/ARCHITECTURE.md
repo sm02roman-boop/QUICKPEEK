@@ -36,7 +36,7 @@ quickpeek/
 │   │       ├── classify.rs    # file kind from extension + magic bytes
 │   │       ├── keys.rs        # "should this key be intercepted?" pure function
 │   │       ├── navigate.rs    # next / previous logic
-│   │       ├── metadata.rs
+│   │       ├── metadata.rs        # planned, as are the modules below except settings
 │   │       ├── text.rs        # encoding detection, size-limited reads
 │   │       ├── range.rs       # HTTP range parsing and capping
 │   │       ├── image.rs       # probe, TIFF conversion, downscale
@@ -49,7 +49,9 @@ quickpeek/
 │           ├── focus.rs       # foreground / focus snapshot
 │           ├── explorer.rs    # COM selection and view order
 │           ├── watch.rs       # selection-change events
-│           ├── shell.rs       # open, open-with, cloud-file attributes
+│           ├── shell.rs       # open, open-with, cloud-file attributes (planned)
+│           ├── focus_info.rs, views.rs, report.rs, options.rs
+│           │                  # plain logic, testable on any machine
 │           └── bin/qp-probe.rs# diagnostic tool for the validation spike
 ├── src-tauri/                 # composition only: windows, tray, commands, protocol
 │   ├── src/{main.rs, lib.rs, commands.rs, protocol.rs, session.rs, tray.rs, windows.rs}
