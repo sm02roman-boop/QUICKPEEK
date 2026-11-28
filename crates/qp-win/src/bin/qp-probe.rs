@@ -19,11 +19,13 @@ mod windows_probe {
     use std::fs::{File, OpenOptions};
     use std::io::Write;
     use std::process::ExitCode;
+    use std::sync::Arc;
     use std::sync::mpsc::{Receiver, RecvTimeoutError, sync_channel};
     use std::thread;
     use std::time::{Duration, Instant};
 
     use qp_core::keys::Action;
+    use qp_win::controls::Controls;
     use qp_win::explorer::{self, Apartment, Error, Selection};
     use qp_win::focus;
     use qp_win::focus_info::FocusInfo;
@@ -104,7 +106,9 @@ mod windows_probe {
         // The worker has no shutdown path of its own: it ends with the process.
         thread::spawn(move || work(&receiver, log));
 
-        match hook::run(options.act, options.watch, sender) {
+        // There is no preview window, so its visibility follows the keys.
+        let controls = Arc::new(Controls::new(true));
+        match hook::run(options.act, options.watch, controls, sender) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("could not run the keyboard hook: {error}");

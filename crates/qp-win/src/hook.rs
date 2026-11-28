@@ -9,9 +9,10 @@
 //! reported; only the time of the last one is kept, to detect typing.
 
 use std::cell::RefCell;
+use std::sync::Arc;
 use std::sync::mpsc::{SyncSender, TrySendError};
 
-use qp_core::keys::{Action, Interceptor, Key, KeyEvent, Modifiers};
+use qp_core::keys::{Interceptor, Key, KeyEvent, Modifiers};
 use windows::Win32::Foundation::{HINSTANCE, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
@@ -24,6 +25,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::PCWSTR;
 
+use crate::controls::Controls;
 use crate::focus;
 use crate::focus_info::Surface;
 use crate::report::KeyReport;
@@ -41,7 +43,7 @@ pub enum Message {
 #[derive(Debug)]
 struct State {
     interceptor: Interceptor,
-    preview_visible: bool,
+    controls: Arc<Controls>,
     acting: bool,
     sender: SyncSender<Message>,
 }
@@ -66,14 +68,19 @@ impl Drop for Hook {
 ///
 /// With `acting` false every key passes through and the rules are only
 /// reported. With `watching` true, focus and selection events are reported too.
-pub fn run(acting: bool, watching: bool, sender: SyncSender<Message>) -> windows::core::Result<()> {
+pub fn run(
+    acting: bool,
+    watching: bool,
+    controls: Arc<Controls>,
+    sender: SyncSender<Message>,
+) -> windows::core::Result<()> {
     let _events = watching
         .then(|| watch::install(sender.clone()))
         .transpose()?;
 
     STATE.set(Some(State {
         interceptor: Interceptor::new(true),
-        preview_visible: false,
+        controls,
         acting,
         sender,
     }));
@@ -148,20 +155,18 @@ fn handle(virtual_key: u32, down: bool, time_ms: u32) -> bool {
             modifiers: modifiers(),
             time_ms,
         };
+        let preview_was_visible = state.controls.preview_visible();
+        state.interceptor.set_enabled(state.controls.enabled());
+        state.interceptor.set_preview_visible(preview_was_visible);
+
         let watched = key != Key::Character;
         let info = (watched && down).then(focus::capture);
         let decision = state
             .interceptor
             .on_key(event, || info.is_some_and(|info| info.is_file_view()));
-
-        let preview_was_visible = state.preview_visible;
-        // There is no preview window yet, so its visibility is simulated.
-        match decision.action {
-            Some(Action::TogglePreview) => state.preview_visible = !state.preview_visible,
-            Some(Action::ClosePreview) => state.preview_visible = false,
-            Some(Action::Previous | Action::Next) | None => {}
+        if let Some(action) = decision.action {
+            state.controls.anticipate(action);
         }
-        state.interceptor.set_preview_visible(state.preview_visible);
 
         if let Some(focus) = info.filter(|info| info.surface() != Surface::Other) {
             let report = KeyReport {
@@ -176,7 +181,7 @@ fn handle(virtual_key: u32, down: bool, time_ms: u32) -> bool {
             if let Err(TrySendError::Disconnected(_)) = state.sender.try_send(Message::Key(report))
             {
                 // Nobody is left to act on keys, so stop taking them.
-                state.interceptor.set_enabled(false);
+                state.controls.set_enabled(false);
                 return false;
             }
         }

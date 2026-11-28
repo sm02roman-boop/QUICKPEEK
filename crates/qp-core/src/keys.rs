@@ -210,8 +210,10 @@ impl Interceptor {
             None => self.on_press(event, in_file_view),
         };
 
-        // Space that reaches the application is part of what the user types.
-        if event.key == Key::Space && !decision.swallow {
+        // A Space passed on because the user is typing extends the typing. Any
+        // other passed Space (say, in our own preview window) must not delay
+        // the next preview.
+        if event.key == Key::Space && !decision.swallow && self.is_typing(event.time_ms) {
             self.last_typed_ms = Some(event.time_ms);
         }
 
@@ -451,6 +453,21 @@ mod tests {
         up(&mut it, Key::Space, 6510);
         assert_eq!(
             down(&mut it, Key::Space, 7500).action,
+            Some(Action::TogglePreview)
+        );
+    }
+
+    #[test]
+    fn space_used_elsewhere_does_not_delay_the_next_preview() {
+        let mut it = Interceptor::new(true);
+        // Space closes the preview from its own window: passed through.
+        assert_eq!(
+            it.on_key(event(Key::Space, true, 5000), || false),
+            Decision::PASS
+        );
+        up(&mut it, Key::Space, 5050);
+        assert_eq!(
+            down(&mut it, Key::Space, 5200).action,
             Some(Action::TogglePreview)
         );
     }

@@ -190,50 +190,28 @@ fn write_synced(path: &Path, bytes: &[u8]) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testing::TempDir;
 
-    /// A unique empty directory, removed when dropped.
-    struct TempDir(PathBuf);
-
-    impl TempDir {
-        fn new() -> Self {
-            static NEXT: AtomicU32 = AtomicU32::new(0);
-            let path = std::env::temp_dir().join(format!(
-                "qp-settings-{}-{}",
-                std::process::id(),
-                NEXT.fetch_add(1, Ordering::Relaxed)
-            ));
-            let _ = fs::remove_dir_all(&path);
-            fs::create_dir_all(&path).unwrap();
-            Self(path)
-        }
-
-        fn file(&self) -> PathBuf {
-            self.0.join("settings.json")
-        }
-
-        fn names(&self) -> Vec<String> {
-            let mut names: Vec<_> = fs::read_dir(&self.0)
-                .unwrap()
-                .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-                .collect();
-            names.sort();
-            names
-        }
+    fn settings_file(dir: &TempDir) -> PathBuf {
+        dir.0.join("settings.json")
     }
 
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.0);
-        }
+    fn names(dir: &TempDir) -> Vec<String> {
+        let mut names: Vec<_> = fs::read_dir(&dir.0)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
     }
 
     #[test]
     fn missing_file_gives_defaults_without_creating_it() {
         let dir = TempDir::new();
-        let (settings, source) = load(&dir.file()).unwrap();
+        let (settings, source) = load(&settings_file(&dir)).unwrap();
         assert_eq!(settings, Settings::default());
         assert_eq!(source, Source::Defaults);
-        assert!(dir.names().is_empty());
+        assert!(names(&dir).is_empty());
     }
 
     #[test]
@@ -255,8 +233,12 @@ mod tests {
     #[test]
     fn missing_and_unknown_fields_are_tolerated() {
         let dir = TempDir::new();
-        fs::write(dir.file(), r#"{"theme":"light","futureOption":true}"#).unwrap();
-        let (settings, source) = load(&dir.file()).unwrap();
+        fs::write(
+            settings_file(&dir),
+            r#"{"theme":"light","futureOption":true}"#,
+        )
+        .unwrap();
+        let (settings, source) = load(&settings_file(&dir)).unwrap();
         assert_eq!(
             settings,
             Settings {
@@ -270,15 +252,15 @@ mod tests {
     #[test]
     fn byte_order_mark_is_accepted() {
         let dir = TempDir::new();
-        fs::write(dir.file(), b"\xef\xbb\xbf{\"theme\":\"dark\"}").unwrap();
-        assert_eq!(load(&dir.file()).unwrap().0.theme, Theme::Dark);
+        fs::write(settings_file(&dir), b"\xef\xbb\xbf{\"theme\":\"dark\"}").unwrap();
+        assert_eq!(load(&settings_file(&dir)).unwrap().0.theme, Theme::Dark);
     }
 
     #[test]
     fn corrupt_file_is_backed_up_and_reported() {
         let dir = TempDir::new();
-        fs::write(dir.file(), b"{ not json").unwrap();
-        let (settings, source) = load(&dir.file()).unwrap();
+        fs::write(settings_file(&dir), b"{ not json").unwrap();
+        let (settings, source) = load(&settings_file(&dir)).unwrap();
 
         assert_eq!(settings, Settings::default());
         let Source::Recovered { backup, reason } = source else {
@@ -286,15 +268,15 @@ mod tests {
         };
         assert!(!reason.is_empty());
         assert_eq!(fs::read(backup).unwrap(), b"{ not json");
-        assert_eq!(dir.names(), ["settings.json.bad"]);
+        assert_eq!(names(&dir), ["settings.json.bad"]);
     }
 
     #[test]
     fn oversized_file_is_rejected() {
         let dir = TempDir::new();
-        fs::write(dir.file(), vec![b' '; MAX_FILE_LEN as usize + 1]).unwrap();
+        fs::write(settings_file(&dir), vec![b' '; MAX_FILE_LEN as usize + 1]).unwrap();
         assert!(matches!(
-            load(&dir.file()).unwrap().1,
+            load(&settings_file(&dir)).unwrap().1,
             Source::Recovered { .. }
         ));
     }
@@ -303,24 +285,28 @@ mod tests {
     fn unreadable_settings_are_an_error_not_defaults() {
         let dir = TempDir::new();
         // A directory where the file should be cannot be read as a file.
-        fs::create_dir(dir.file()).unwrap();
-        assert!(load(&dir.file()).is_err());
-        assert!(dir.file().is_dir(), "must be left in place");
+        fs::create_dir(settings_file(&dir)).unwrap();
+        assert!(load(&settings_file(&dir)).is_err());
+        assert!(settings_file(&dir).is_dir(), "must be left in place");
     }
 
     #[test]
     fn failed_save_reports_an_error_and_cleans_up() {
         let dir = TempDir::new();
-        fs::create_dir(dir.file()).unwrap();
-        assert!(save(&dir.file(), &Settings::default()).is_err());
-        assert_eq!(dir.names(), ["settings.json"]);
+        fs::create_dir(settings_file(&dir)).unwrap();
+        assert!(save(&settings_file(&dir), &Settings::default()).is_err());
+        assert_eq!(names(&dir), ["settings.json"]);
     }
 
     #[test]
     fn window_size_is_clamped_on_load_and_save() {
         let dir = TempDir::new();
-        fs::write(dir.file(), r#"{"previewSize":{"width":0,"height":999999}}"#).unwrap();
-        let (mut settings, _) = load(&dir.file()).unwrap();
+        fs::write(
+            settings_file(&dir),
+            r#"{"previewSize":{"width":0,"height":999999}}"#,
+        )
+        .unwrap();
+        let (mut settings, _) = load(&settings_file(&dir)).unwrap();
         assert_eq!(
             settings.preview_size,
             PreviewSize {
@@ -333,8 +319,11 @@ mod tests {
             width: 1,
             height: 1,
         };
-        save(&dir.file(), &settings).unwrap();
-        assert_eq!(load(&dir.file()).unwrap().0.preview_size, PreviewSize::MIN);
+        save(&settings_file(&dir), &settings).unwrap();
+        assert_eq!(
+            load(&settings_file(&dir)).unwrap().0.preview_size,
+            PreviewSize::MIN
+        );
     }
 
     #[test]

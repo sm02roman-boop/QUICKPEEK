@@ -27,7 +27,12 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 - [x] `qp-probe` written — Builds on Windows; plain logic tested; hook and Explorer code have no automated tests
 - [x] Link and start on Windows — Done: CI run on `windows-latest` (builds, 69 tests pass, program starts and stays running with both hooks, no Visual C++ runtime needed)
 - [x] CI workflow that builds and uploads `qp-probe.exe` — Done
-- [ ] Spike checklist in `docs/SPIKE.md` — Todo
+- [ ] Spike checklist in `docs/SPIKE.md` — In progress, first results from the owner's physical Windows PC (2026-11-28, observe mode, one screenshot):
+  - Row 1, partly: Details view, folders selected: file list recognised, Space would be intercepted, correct path
+  - Row 2: `IFolderView` and `DataObject` both returned the correct path
+  - Row 8, partly: view matched as `ActiveTab` (switching between tabs not tested)
+  - Row 14: 3 ms in the three lookups shown
+  - Not yet tested: other view modes, files, typing safety (rows 4-7), desktop, act mode (rows 15-20)
 
 ## Phase 3 — Preview engine
 - [ ] Image  - [ ] PDF  - [ ] Text/code  - [ ] Video  - [ ] Audio  - [ ] libmpv spike

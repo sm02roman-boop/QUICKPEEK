@@ -263,6 +263,17 @@ impl ActiveView<'_> {
     }
 }
 
+impl ActiveView<'_> {
+    /// The first selected item, or `None` when nothing is selected.
+    pub fn first_selected(&self) -> Result<Option<Item>, Error> {
+        // Either method can fail for unusual views, so try both.
+        let selection = self
+            .selection_from_folder_view()
+            .or_else(|_| self.selection_from_data_object())?;
+        Ok(selection.items.into_iter().next())
+    }
+}
+
 fn describe(array: &IShellItemArray) -> Result<Selection, Error> {
     // SAFETY: `array` is a live interface obtained on this thread.
     let total = step("counting the selection", unsafe { array.GetCount() })?;

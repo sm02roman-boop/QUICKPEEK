@@ -6,6 +6,7 @@
 
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 
+pub mod controls;
 pub mod focus_info;
 pub mod options;
 pub mod report;
@@ -18,4 +19,8 @@ pub mod focus;
 #[cfg(windows)]
 pub mod hook;
 #[cfg(windows)]
+pub mod shell;
+#[cfg(windows)]
 pub mod watch;
+#[cfg(windows)]
+pub mod window;
