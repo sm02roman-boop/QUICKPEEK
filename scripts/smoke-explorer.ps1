@@ -9,7 +9,7 @@ $folder = (New-Item -ItemType Directory -Force (Join-Path $work 'qp files')).Ful
 New-Picture (Join-Path $folder 'a first.png') 640 480
 New-Picture (Join-Path $folder 'b second.png') 300 500
 
-$space = [byte]0x20; $escape = [byte]0x1B; $right = [byte]0x27; $f2 = [byte]0x71
+$space = [byte]0x20; $escape = [byte]0x1B; $right = [byte]0x27; $f2 = [byte]0x71; $homeKey = [byte]0x24
 # Longer than the pause that tells typing apart from a shortcut.
 function Wait-Quiet { Start-Sleep -Milliseconds 1500 }
 
@@ -34,6 +34,21 @@ try {
     [Win]::Activate($explorer.Handle)
     Start-Sleep -Seconds 1
     if ([Win]::GetForegroundWindow() -ne $explorer.Handle) { throw "File Explorer is not in front, but: $([Win]::Foreground().Class)" }
+    Wait-Quiet
+
+    'Space with nothing selected, or with a selection, never reports a failure'
+    [Win]::Press($space, $false)
+    Start-Sleep -Seconds 2
+    if (Test-Log '[WARN]') { throw 'pressing Space produced a warning' }
+    if (Get-PreviewWindow $process | Where-Object Visible) {
+        Set-LogMark
+        [Win]::Press($escape, $false)
+        Wait-Log 'preview hidden' 15
+    }
+    # Opening a folder does not always select the file asked for, so select the
+    # first one with the keyboard.
+    Wait-Quiet
+    [Win]::Press($homeKey, $true)
     Wait-Quiet
 
     'Space opens the selected file'

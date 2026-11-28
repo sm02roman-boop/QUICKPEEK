@@ -6,7 +6,7 @@
 
 use std::marker::PhantomData;
 
-use windows::Win32::Foundation::HWND;
+use windows::Win32::Foundation::{ERROR_NOT_FOUND, HWND};
 use windows::Win32::System::Com::{
     CLSCTX_ALL, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
     CoUninitialize, IDataObject, IServiceProvider,
@@ -269,8 +269,15 @@ impl ActiveView<'_> {
         // Either method can fail for unusual views, so try both.
         let selection = self
             .selection_from_folder_view()
-            .or_else(|_| self.selection_from_data_object())?;
-        Ok(selection.items.into_iter().next())
+            .or_else(|_| self.selection_from_data_object());
+        match selection {
+            Ok(selection) => Ok(selection.items.into_iter().next()),
+            // The shell answers "not found", not with an empty list.
+            Err(Error::Shell { source, .. }) if source.code() == ERROR_NOT_FOUND.to_hresult() => {
+                Ok(None)
+            }
+            Err(error) => Err(error),
+        }
     }
 }
 
