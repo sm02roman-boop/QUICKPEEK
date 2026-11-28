@@ -21,12 +21,44 @@ New-Picture $second 300 500
 
 Add-Type @'
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Text;
+public class WindowInfo {
+    public string Title; public string Class; public bool Visible;
+    public int Left, Top, Width, Height;
+}
 public static class Win {
-    [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string cls, string title);
-    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
-    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+    [StructLayout(LayoutKind.Sequential)] struct Rect { public int Left, Top, Right, Bottom; }
+    delegate bool EnumProc(IntPtr window, IntPtr data);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr data);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int max);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder text, int max);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Rect rect);
+
+    // Every top-level window that belongs to one process.
+    public static List<WindowInfo> Of(int processId) {
+        var found = new List<WindowInfo>();
+        EnumWindows((window, data) => {
+            uint owner;
+            GetWindowThreadProcessId(window, out owner);
+            if (owner == processId) {
+                var title = new StringBuilder(256);
+                var cls = new StringBuilder(256);
+                GetWindowText(window, title, 256);
+                GetClassName(window, cls, 256);
+                Rect r;
+                GetWindowRect(window, out r);
+                found.Add(new WindowInfo {
+                    Title = title.ToString(), Class = cls.ToString(), Visible = IsWindowVisible(window),
+                    Left = r.Left, Top = r.Top, Width = r.Right - r.Left, Height = r.Bottom - r.Top });
+            }
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
 }
 '@
 
@@ -54,21 +86,21 @@ try {
     Wait-Log 'preview ready 640x480' 30
     Start-Sleep -Seconds 2
 
-    $window = [Win]::FindWindow($null, 'QuickPeek')
-    if ($window -eq [IntPtr]::Zero) { throw 'there is no preview window' }
-    if (-not [Win]::IsWindowVisible($window)) { throw 'the preview window is hidden' }
-    $rect = New-Object Win+Rect
-    [void][Win]::GetWindowRect($window, [ref]$rect)
-    $width = $rect.Right - $rect.Left
-    $height = $rect.Bottom - $rect.Top
-    "window: ${width} x ${height} at $($rect.Left),$($rect.Top)"
+    $windows = [Win]::Of($process.Id)
+    '--- windows of the app ---'
+    $windows | ForEach-Object { "$($_.Class) '$($_.Title)' visible=$($_.Visible) $($_.Width) x $($_.Height) at $($_.Left),$($_.Top)" }
+    $preview = $windows | Where-Object { $_.Title -eq 'QuickPeek' -and $_.Width -gt 100 } | Select-Object -First 1
+    if (-not $preview) { throw 'there is no preview window' }
+    if (-not $preview.Visible) { throw 'the preview window is hidden' }
+    $width = $preview.Width
+    $height = $preview.Height
     if ($width -lt 400 -or $height -lt 300) { throw 'the preview window is too small' }
 
     # Informative only: some build machines cannot capture their screen.
     try {
         $shot = New-Object System.Drawing.Bitmap 1, 1
         $graphics = [System.Drawing.Graphics]::FromImage($shot)
-        $point = New-Object System.Drawing.Point ([int]($rect.Left + $width / 2)), ([int]($rect.Top + $height / 2))
+        $point = New-Object System.Drawing.Point ([int]($preview.Left + $width / 2)), ([int]($preview.Top + $height / 2))
         $graphics.CopyFromScreen($point, [System.Drawing.Point]::Empty, (New-Object System.Drawing.Size 1, 1))
         $pixel = $shot.GetPixel(0, 0)
         "centre pixel: R=$($pixel.R) G=$($pixel.G) B=$($pixel.B) (the picture is R=220 G=20 B=60)"
