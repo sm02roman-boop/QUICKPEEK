@@ -109,7 +109,8 @@ The tab-matching technique is the same one QuickLook uses in production. It reli
 
 ### 3.5 Navigation and following the selection
 - Left/Right: read the view's item count and order from `IFolderView` (view order, so the user's sort is respected), then `SelectItem` with select, deselect-others, ensure-visible and focus flags. Explorer and the preview stay in step.
-- Following mouse and Up/Down changes: event-driven, active only while the preview is visible. Candidates: `DShellFolderViewEvents.SelectionChanged` or `SetWinEventHook` scoped to the Explorer process. The spike picks whichever fires reliably. No polling.
+- Following mouse and Up/Down changes: version 0.1.0 re-reads the selection every 200 ms **while a preview is visible**, and never while hidden. An event source (`DShellFolderViewEvents.SelectionChanged` or `SetWinEventHook`) can replace this once one is shown to fire reliably.
+- The preview behaviour is a platform-independent state machine, `qp-core/src/controller.rs`, tested with a fake desktop.
 
 ### 3.6 Coverage
 

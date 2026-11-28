@@ -9,6 +9,7 @@ Diagnostic tool only, not the QuickPeek app. [Release page](https://github.com/s
 ## [Unreleased]
 
 ### Added
+- First QuickPeek app (test build, pictures only): Space preview, Esc, arrow navigation, selection following, zoom and rotate, information card, tray icon, single instance, welcome screen, open from the command line.
 - Redesigned repository front page with a banner.
 - Phase 1 documents: PRD, architecture, technical decisions, roadmap, task list, decision log.
 - Windows VM setup guide.

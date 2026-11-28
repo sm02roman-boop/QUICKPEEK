@@ -25,7 +25,7 @@ Get-FileHash .\qp-probe.exe -Algorithm SHA256
 **Or build it yourself** inside the VM, from the repository folder:
 
 ```powershell
-cargo test
+cargo test -p qp-core -p qp-win
 ```
 
 ```powershell

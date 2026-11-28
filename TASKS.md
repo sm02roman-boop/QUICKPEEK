@@ -18,9 +18,11 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
 - [x] Install Rust toolchain on the Mac — Done: 1.100.1 with the `x86_64-pc-windows-msvc` target
 - [x] Cargo workspace — Done
 - [x] `qp-core`: classify, key decision, settings, range — Done: 52 unit tests pass on macOS; clippy clean for the macOS and Windows targets. Also verified on Windows in CI, including a check with the minimum Rust 1.90
-- [ ] Tauri 2 + React + TypeScript + Tailwind
-- [ ] Tray, settings window, preview window, logging, error type
-- [ ] About screen with the credit line (`docs/PRD.md`)
+- [x] Tauri 2 + React + TypeScript + Tailwind — Done
+- [x] Tray, preview window, logging, single instance — Done: verified by the Windows CI smoke test (starts, interface loads, hook thread starts, picture visible with the expected pixel colour, second copy hands over its file). Tray menu not tested by hand
+- [x] About screen with the credit line — Builds; shown on the welcome screen
+- [ ] Settings window; launch at startup; theme choice; remember window size
+- [ ] Idle memory measured
 - [ ] Windows build verified and idle memory measured
 
 ## Phase 2B — Explorer spike (running it is blocked: VM not set up)
@@ -35,16 +37,19 @@ Status words: **Done** (verified as described), **Builds, untested**, **Todo**, 
   - Not yet tested: other view modes, files, typing safety (rows 4-7), desktop, act mode (rows 15-20)
 
 ## Phase 3 — Preview engine
-- [ ] Image  - [ ] PDF  - [ ] Text/code  - [ ] Video  - [ ] Audio  - [ ] libmpv spike
+- [x] Image — Builds, CI smoke-tested; awaiting test on a real PC (`docs/APP-TEST.md`). TIFF not done
+- [ ] PDF  - [ ] Text/code  - [ ] Video  - [ ] Audio  - [ ] libmpv spike
 
 ## Phases 4–7
-- [ ] Explorer integration  - [ ] UI refinement  - [ ] Optimisation and testing  - [ ] Installer and README
+- [ ] Explorer integration — built into the app; awaiting test on a real PC
+- [ ] UI refinement  - [ ] Optimisation and testing  - [ ] Installer and README
 
 ## Release (after testing; gate in `docs/ROADMAP.md`)
 - [ ] Compile the Windows installer `.exe` — Todo
 - [ ] Publish it to GitHub — Todo
 
 ## Progress log
+- 2026-11-28: first app build (picture preview) passed the Windows CI smoke test.
 - 2026-11-28: Phase 1 documents written and published to GitHub. No application code yet.
 - 2026-11-28: VM chosen for testing; setup guide written (not yet executed).
 - 2026-11-28: Rust installed on the Mac; `qp-core` written and tested. Review found and fixed two bugs (text containing a file signature classified as media; AltGr not counted as typing).

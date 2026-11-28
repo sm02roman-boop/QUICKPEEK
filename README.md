@@ -16,8 +16,8 @@
 </div>
 
 > [!IMPORTANT]
-> **QuickPeek is in development. There is no app to install yet.**
-> The core engine and a Windows diagnostic tool are written. The preview window has not been built, and Explorer integration has not been tested on a real desktop.
+> **QuickPeek is in development. There is no released app yet.**
+> An early test build previews **pictures only**. It is checked automatically on a Windows build machine, but the Spacebar shortcut in the new app still needs testing on a real desktop.
 
 ---
 
@@ -31,11 +31,13 @@ QuickPeek is designed to show you a file without opening its application.
 
 </div>
 
-### Planned previews
+### Previews
 
-| | Type | Formats | Planned features |
+Only **Images** work in the current build (TIFF excluded). The rest are planned.
+
+| | Type | Formats | Features (planned unless noted) |
 |:-:|---|---|---|
-| 🖼️ | **Images** | JPG, PNG, WebP, GIF, BMP, TIFF, SVG, ICO | Zoom, pan, rotate, GIF animation |
+| 🖼️ | **Images** | JPG, PNG, WebP, GIF, BMP, SVG, ICO (TIFF planned) | Zoom, pan, rotate, GIF animation (built) |
 | 🎬 | **Video** | MP4, MKV, MOV, WebM | Playback, timeline, volume, fullscreen |
 | 🎵 | **Audio** | MP3, WAV, FLAC, AAC, OGG, M4A | Player, tags, album art |
 | 📕 | **PDF** | PDF | Pages, zoom, text selection |
@@ -44,19 +46,19 @@ QuickPeek is designed to show you a file without opening its application.
 
 AVI and WMV are recognised but will not play in version 1. Video playback also depends on the codec.
 
-### Planned shortcuts
+### Shortcuts
 
 | Key | Action |
 |---|---|
 | <kbd>Space</kbd> | Open or close the preview |
 | <kbd>Esc</kbd> | Close |
 | <kbd>←</kbd> <kbd>→</kbd> | Previous or next file |
-| <kbd>F</kbd> | Fullscreen |
+| <kbd>F</kbd> | Fullscreen (planned) |
 | <kbd>I</kbd> | File information |
 | <kbd>O</kbd> | Open with the default app |
-| <kbd>Ctrl</kbd> + scroll | Zoom |
+| Scroll | Zoom |
 
-<kbd>F</kbd>, <kbd>I</kbd> and <kbd>O</kbd> will work when the preview window has focus.
+<kbd>I</kbd> and <kbd>O</kbd> work when the preview window has focus. The mouse wheel zooms.
 
 ---
 
@@ -68,14 +70,13 @@ AVI and WMV are recognised but will not play in version 1. Video playback also d
 |:-:|---|---|
 | ✅ | **File type detection** | Uses the extension and the file's own signature, and flags types that can run code when opened |
 | ✅ | **Typing-safe key rules** | Space is meant to act only in the file list, never while renaming, searching or typing |
-| ✅ | **Large-file serving rules** | Hands out big files in limited chunks |
+| ✅ | **Preview behaviour** | Open, close, next and previous, follow the selection |
 | ✅ | **Settings storage** | Saves safely and backs up a damaged file |
-| 🧪 | **Keyboard hook** | Watches Space, Esc and the arrow keys |
-| 🧪 | **Explorer selection** | Finds the selected file, designed for Windows 11 tabs and the Desktop |
-| 🧪 | **File navigation** | Moves the selection in the folder's visible order |
-| 🗓️ | **Preview window** | Floating window with dark and light themes |
-| 🗓️ | **Media and document viewers** | Images, PDF, text, video, audio |
-| 🗓️ | **Tray, startup and installer** | Runs quietly in the background |
+| 🧪 | **Preview window** | Picture preview and information card; displays correctly on the build machine |
+| 🧪 | **Keyboard hook and Explorer selection** | Selection detection confirmed on one Windows 11 PC with the test tool |
+| 🧪 | **Tray icon** | Turn the shortcut off, About, Exit |
+| 🗓️ | **PDF, text, video and audio** | Viewers for the other formats |
+| 🗓️ | **Startup and installer** | Start with Windows, install and uninstall |
 
 ### Roadmap
 
@@ -83,9 +84,9 @@ AVI and WMV are recognised but will not play in version 1. Video playback also d
 - [x] Core library (`qp-core`)
 - [x] Windows build pipeline
 - [x] Explorer diagnostic tool (`qp-probe`)
-- [ ] Explorer validation on a real Windows desktop
-- [ ] App foundation and preview window
-- [ ] Preview engine
+- [ ] Explorer validation on a real Windows desktop (started)
+- [x] App foundation and preview window (first build)
+- [ ] Preview engine (pictures done)
 - [ ] Polish, performance and testing
 - [ ] Installer and first app release
 
@@ -98,9 +99,9 @@ AVI and WMV are recognised but will not play in version 1. Video playback also d
 | **Rust** | Core logic and Windows integration | ✅ In use |
 | **windows-rs** | Win32 and Shell COM APIs | ✅ In use |
 | **GitHub Actions** | Windows build and tests | ✅ In use |
-| **Tauri 2** | Desktop app framework | 🗓️ Planned |
-| **React + TypeScript** | User interface | 🗓️ Planned |
-| **Tailwind CSS** | Styling | 🗓️ Planned |
+| **Tauri 2** | Desktop app framework | ✅ In use |
+| **React + TypeScript** | User interface | ✅ In use |
+| **Tailwind CSS** | Styling | ✅ In use |
 | **pdf.js** and **CodeMirror** | PDF and code previews | 🗓️ Planned |
 
 ### How it fits together
@@ -109,8 +110,8 @@ AVI and WMV are recognised but will not play in version 1. Video playback also d
 flowchart LR
     A[File Explorer] <--> B["qp-win<br/>keyboard and shell"]
     B --> C["qp-core<br/>rules and file types"]
-    B -.-> D["Preview window<br/>(planned)"]
-    style D stroke-dasharray: 5 5
+    B <--> D["QuickPeek app<br/>tray and preview window"]
+    D --> C
 ```
 
 ### Design principles
@@ -123,14 +124,24 @@ flowchart LR
 
 ## 🧪 Try the test tool
 
-[**qp-probe**](https://github.com/sm02roman-boop/QUICKPEEK/releases/tag/qp-probe-v0.1.0) is for testers. It previews nothing: it reports what QuickPeek would detect in File Explorer.
+To try the early app, follow the [app test guide](docs/APP-TEST.md).
+
+[**qp-probe**](https://github.com/sm02roman-boop/QUICKPEEK/releases/tag/qp-probe-v0.1.0) is a separate tool for testers. It previews nothing: it reports what QuickPeek would detect in File Explorer.
 
 > [!WARNING]
-> It is unsigned, installs a system-wide keyboard hook, and writes the names of selected files to a log. Read the [test guide](docs/SPIKE.md) first.
+> Both are unsigned and install a system-wide keyboard hook. `qp-probe` also writes the names of selected files to a log; read its [test guide](docs/SPIKE.md) first.
 
 ### Build from source
 
-Requires Rust 1.90 or newer.
+Requires Rust 1.90 or newer and Node.js 24. Build the interface first; the app embeds it.
+
+```bash
+npm ci
+```
+
+```bash
+npm run build
+```
 
 ```bash
 cargo test
@@ -139,7 +150,7 @@ cargo test
 On Windows, with the Visual Studio C++ Build Tools:
 
 ```bash
-cargo build --release -p qp-win
+npm run tauri build -- --no-bundle
 ```
 
 ---
@@ -152,6 +163,7 @@ cargo build --release -p qp-win
 | [Architecture](docs/ARCHITECTURE.md) | Modules, Explorer integration, security |
 | [Technical decisions](docs/TECHNICAL-DECISIONS.md) | Backend choices, dependencies, risks |
 | [Roadmap](docs/ROADMAP.md) | Phases, exit gates, test matrix |
+| [App test guide](docs/APP-TEST.md) | How to test the app on a real PC |
 | [Explorer test guide](docs/SPIKE.md) | How to run `qp-probe` and what to check |
 | [Windows VM setup](docs/WINDOWS-VM.md) | Test environment on a Mac |
 | [Tasks](TASKS.md) · [Decisions](DECISIONS.md) · [Changelog](CHANGELOG.md) | Project history |
